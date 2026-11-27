@@ -40,20 +40,16 @@ El asistente usa la capacidad de los artifacts de claude.ai (`window.claude`). *
 
 ## Despliegue de pruebas (staging)
 
-Para que Amanda pueda probarlo fuera de claude.ai y dar feedback, se publica tal cual (datos ficticios, todo en el navegador de quien lo usa) en `cucut.martivillalba.com`, protegido con usuario y contraseña (HTTP Basic Auth) mediante un Cloudflare Worker — mismo patrón que otros proyectos del usuario (p. ej. MiCasaCalma). Coste: la capa gratuita de Cloudflare Workers.
+En línea en **https://cucut.martivillalba.com**, protegido con usuario y contraseña (HTTP Basic Auth), para que Amanda pueda probarlo fuera de claude.ai y dar feedback (datos ficticios, todo en el navegador de quien lo usa). Coste: la capa gratuita de Cloudflare Workers.
 
-`worker/staging-auth.js` exige usuario y contraseña antes de servir los archivos estáticos; `wrangler.jsonc` apunta ese Worker a `cucut.martivillalba.com` (requiere que `martivillalba.com` ya esté como zona de Cloudflare en la misma cuenta). La contraseña vive solo como secreto del Worker, nunca en el repositorio.
+El proyecto está conectado por Git en el panel de Cloudflare (Workers Builds): cada `git push` a `main` reconstruye y publica solo, sin necesidad de ejecutar `wrangler deploy` a mano — mismo patrón que otros proyectos del usuario (p. ej. MiCasaCalma).
 
-Para desplegar o actualizar:
+- `worker/staging-auth.js` exige usuario y contraseña antes de servir los archivos estáticos.
+- `wrangler.jsonc` incluye `"run_worker_first": true`: imprescindible para que el Worker (y por tanto el Basic Auth) se ejecute en *toda* petición — sin esto, Cloudflare serviría los archivos estáticos directamente desde el borde, sin pasar por el código, y la contraseña no protegería nada.
+- El dominio `cucut.martivillalba.com` está conectado como **Dominio personalizado** del Worker en el panel (Cloudflare gestiona el DNS y el certificado TLS solo); no se declara como `route` en `wrangler.jsonc`.
+- La contraseña vive solo como secreto del Worker (`STAGING_PASSWORD`), nunca en el repositorio. El usuario por defecto es `amanda` (secreto `STAGING_USER`).
 
-```bash
-npm install
-npx wrangler login              # solo la primera vez
-npx wrangler secret put STAGING_PASSWORD   # pide la contraseña de Amanda
-npx wrangler deploy
-```
-
-El usuario por defecto es `amanda` (cambiable con el secreto `STAGING_USER`).
+Para cambiar la contraseña de Amanda: panel de Cloudflare → Workers y Pages → **cucut** → Configuración → Variables y secretos.
 
 ## Protección de datos
 

@@ -2,7 +2,7 @@
 
 _Antes se llamaba Concodo._
 
-_Última actualización: 27 de noviembre de 2026_
+_Última actualización: 28 de noviembre de 2026_
 
 ## Norma de trabajo
 **Cada vez que se haga una mejora, cambio o aportación al proyecto, Claude debe actualizar este documento automáticamente**, sin esperar a que se lo pidan: estado actual, decisiones tomadas, próximos pasos y una entrada en el registro de cambios al final.
@@ -70,6 +70,8 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 
 ## Decisiones tomadas
 - **Fase de pruebas con Amanda**: desplegar el prototipo (datos ficticios) en `cucut.martivillalba.com`, protegido con usuario y contraseña (Cloudflare Worker + Basic Auth), al mínimo coste (capa gratuita). Solo para que Amanda lo pruebe y dé feedback; no es la versión compartida con datos reales.
+- El Worker se despliega como proyecto **Workers Builds** conectado directamente al repo de GitHub (mismo patrón que `micasacalma-staging`): cada `git push` a `main` reconstruye y publica solo. El dominio se gestiona como **Dominio personalizado** de Cloudflare Workers (no como «ruta»), porque así Cloudflare crea él solo el registro DNS y el certificado; una ruta sola no basta. Se usa `"run_worker_first": true` en la config de assets para que el Worker (y por tanto el Basic Auth) se ejecute en *toda* petición — sin esto, Cloudflare sirve los archivos estáticos directamente desde el borde sin pasar por el código y la contraseña no protegería nada.
+- Se decide no activar también Cloudflare Access en esta fase de pruebas, para no duplicar el control de acceso con el Basic Auth del propio Worker; se puede añadir más adelante si hace falta.
 - El proyecto pasa a llamarse **Cucut** (27/11/2026).
 - Se adopta el sistema de diseño de Claude (proporciones y componentes) con colores crema y salvia propios.
 - «SAT» = **SaaS**: estructura estándar de aplicación SaaS.
@@ -84,7 +86,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - El código se trabaja en GitHub, en el repositorio **cucut**, separado en HTML, CSS y JS.
 
 ## Decisiones pendientes / próximos pasos
-0. **Confirmar el despliegue de pruebas**: comprobar que `martivillalba.com` está como zona en la cuenta de Cloudflare, ejecutar `npx wrangler deploy` (ver README) y pasar a Amanda la URL y la contraseña.
+0. ~~Confirmar el despliegue de pruebas~~ — **hecho (28/11/2026)**: en línea en https://cucut.martivillalba.com (usuario `amanda`; contraseña solo como secreto del Worker, nunca en el repo — ver README).
 1. Feedback de v14-v15 y del staging con Amanda.
 2. Aplicar el mismo patrón listado → página propia a otras secciones si hace falta (clases, reuniones, docentes).
 3. **IA con datos reales**: decidir si se permite enviar información de menores al asistente y en qué condiciones. Fuera de claude.ai habría que conectarlo a una API desde un servidor propio.
@@ -124,3 +126,4 @@ Todo sobre la cuenta de Cloudflare que ya usa el usuario para sus otros proyecto
 - **27/11/2026** — Código de la v15 subido a GitHub (mmartivillalba/cucut), separado en index.html, css/styles.css y js/ (datos, estado, vistas, app), con README y este documento en docs/.
 - **27/11/2026** — v16: cambio de nombre a **Cucut**, logotipo de cucut en un solo tono, y rediseño con proporciones y componentes estilo Claude en crema y salvia (claro y oscuro).
 - **28/11/2026** — Preparado el despliegue de pruebas: Cloudflare Worker con Basic Auth (`worker/staging-auth.js`) sirviendo los archivos estáticos, apuntado a `cucut.martivillalba.com` (`wrangler.jsonc`). Pendiente ejecutar `wrangler deploy` para que quede en línea.
+- **28/11/2026** — Despliegue de pruebas en línea: Worker "cucut" conectado por Git a GitHub (Workers Builds), dominio personalizado `cucut.martivillalba.com` (DNS y TLS gestionados por Cloudflare) y `run_worker_first: true` para que el Basic Auth se aplique siempre. Credenciales de Amanda: usuario `amanda`, contraseña guardada como secreto del Worker.
