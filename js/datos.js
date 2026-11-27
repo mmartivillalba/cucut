@@ -211,7 +211,7 @@ function sampleChat(){
 }
 function sampleCentroInfo(){
   return {
-   datos:{"Nombre":"Institut Escola Concodo","Código de centro":"08000000","Titularidad":"Pública","Dirección":"C/ de l'Exemple, 12 · 08200 Sabadell","Teléfono":"93 000 00 00","Correo":"secretaria@centro.example","Web":"https://centro.example","Curso escolar":"2026-27"},
+   datos:{"Nombre":"Institut Escola Can Cucut","Código de centro":"08000000","Titularidad":"Pública","Dirección":"C/ de l'Exemple, 12 · 08200 Sabadell","Teléfono":"93 000 00 00","Correo":"secretaria@centro.example","Web":"https://centro.example","Curso escolar":"2026-27"},
    horarios:{"Horario lectivo":"8:30–13:00 y 15:00–16:30","Secretaría":"Lunes a viernes, 9:00–11:00","Acogida matinal (AFA)":"7:45–8:30","Comedor":"13:00–15:00","Extraescolares (AFA)":"16:30–18:00","Biblioteca":"Martes y jueves, 16:30–17:30"},
    contactos:[
     {n:"Emergencias",d:"Policía, bomberos y ambulancia",t:"112"},
@@ -282,3 +282,6 @@ const ICONS={
 };
 const ic=(k,c="")=>`<span class="ic ${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg></span>`;
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+/* Logotipo de Cucut: silueta de cucut en un solo tono (hereda currentColor) */
+const BIRD_D="M30.6 10.2C29.6 9.2 28.6 8.5 27.6 8.1C27 5.6 24.9 4.3 22.6 4.6C20.2 4.9 18.6 6.8 18.4 9.1C15.4 11.2 12.6 14 10.8 17.4L1.5 24.8C.6 25.6 1.5 27 2.5 26.6L12.4 21.6C15.4 22.6 19.4 22 22.2 19.6C25.4 16.9 26.9 13.6 27.3 10.9C28.5 10.7 29.6 10.6 30.6 10.2ZM23.6 6.75a.85 .85 0 1 0 .01 0ZM21.2 11C17.8 13.2 15 16 13.4 18.9C17 17 19.8 14.4 21.2 11Z";
+const bird=(c="bird")=>`<svg class="${c}" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${BIRD_D}"/></svg>`;

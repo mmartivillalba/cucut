@@ -1,4 +1,6 @@
-# Concodo — Contexto del proyecto
+# Cucut — Contexto del proyecto
+
+_Antes se llamaba Concodo._
 
 _Última actualización: 27 de noviembre de 2026_
 
@@ -33,11 +35,12 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - Separado en `index.html`, `css/styles.css` y `js/` (`datos.js`, `estado.js`, `vistas.js`, `app.js`), sin compilación. Se abre directamente `index.html`.
 - Fuera de claude.ai el asistente IA no funciona (depende de `window.claude`); la caja de Inicio pasa a ser solo buscador.
 
-## Identidad visual (desde v12): «lino y eucalipto»
-- **Minimal, fresco y moderno**: superficies de **cristal**, **gradientes suaves** de fondo (melocotón, salvia, lavanda), bordes redondeados amplios, sombras difusas, sin mayúsculas en etiquetas.
-- **Tipografía**: titulares en **Newsreader** (serif), texto e interfaz en **Figtree**.
-- **Modo claro cálido** (fondo lino, tinta marrón cálida) y **modo oscuro** cálido.
-- **Acento** eucalipto en degradado; rojo cálido solo para urgencias.
+## Identidad visual (desde v16): sistema de diseño de Cucut
+- **Nombre y logotipo**: Cucut. El logotipo es la silueta de un cucut (cuco) en un solo tono salvia, minimal, inspirada en el isotipo de Baker (withbaker.com). Va en la barra lateral junto al nombre en Newsreader, como favicon y en la pantalla vacía del Asistente. El trazo está en `js/datos.js` (`BIRD_D`, función `bird()`) y hereda `currentColor`.
+- **Proporciones y componentes de la interfaz de Claude**: barra lateral de 288px (56px plegada) con filas de 32px y lo activo en neutro; barra superior de 52px sin borde; texto de interfaz a 14px; botones de 32px con radio de 8px y borde fino; campos de 36px; tarjetas con radio de 12px y sombra mínima; menús con filas de 32px; modales con radio de 16px; segmentos en cápsula gris; compositor tipo tarjeta (texto arriba, acciones y envío abajo); respuestas del asistente sin burbuja y en serif, mensajes propios en burbuja neutra.
+- **Paleta crema y salvia**: fondo crema #FAF8F3, barra lateral #F3F0E7, superficies #FFFEFB; tinta #1D1C18; acento salvia #4A7560. Modo oscuro cálido (#262623, barra #1E1E1B) con salvia clara #9CC3AA. Rojo solo para urgencias. Sin cristal ni degradados.
+- **Tipografía**: titulares en **Newsreader** (serif ligera), interfaz en **Figtree**.
+- Los tokens están al principio de `css/styles.css`; la capa «Cucut» al final aplica proporciones y componentes.
 
 ## Criterios de diseño acordados
 - Los **botones principales de cada sección van arriba**, nunca abajo.
@@ -60,12 +63,14 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 
 ## Estado actual
 - Prototipo HTML publicado como artifact «Concodo» (versión 15): https://claude.ai/artifact/EgADouVnhaVE8XtNthxBzE
-- Código de la v15 subido a GitHub (mmartivillalba/cucut) para seguir trabajando desde ahí.
+- Código en GitHub (mmartivillalba/cucut). v16 (rediseño y cambio de nombre) publicada como artifact «Cucut»: https://claude.ai/artifact/AzA69qDFA13aPwynJbAyJX
 - Datos **ficticios**. Todo se guarda solo en el navegador de quien lo usa; las respuestas del chat del claustro son simuladas.
 - El **asistente IA es real** (capacidad del artifact para preguntar a Claude con la cuenta de quien lo usa) solo dentro de claude.ai.
 - Los 12 comentarios aplicados en v7 siguen abiertos en el artifact porque no se enviaron a Claude. Los comentarios enviados a Claude (v8-v15) tienen respuesta en su hilo.
 
 ## Decisiones tomadas
+- El proyecto pasa a llamarse **Cucut** (27/11/2026).
+- Se adopta el sistema de diseño de Claude (proporciones y componentes) con colores crema y salvia propios.
 - «SAT» = **SaaS**: estructura estándar de aplicación SaaS.
 - Tema solo claro u oscuro; la primera vez usa la preferencia del sistema.
 - Comunicados en el centro de notificaciones.
@@ -104,3 +109,4 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - **09/11/2026** — v14: nueva arquitectura de Alumnos (listado con buscador y filtros + ficha en página propia con URL, submenú y gestión).
 - **09/11/2026** — v15 (comentario): tarjeta «Tu día» más cerca del bloque del chat en Inicio.
 - **27/11/2026** — Código de la v15 subido a GitHub (mmartivillalba/cucut), separado en index.html, css/styles.css y js/ (datos, estado, vistas, app), con README y este documento en docs/.
+- **27/11/2026** — v16: cambio de nombre a **Cucut**, logotipo de cucut en un solo tono, y rediseño con proporciones y componentes estilo Claude en crema y salvia (claro y oscuro).

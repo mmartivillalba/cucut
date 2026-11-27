@@ -51,7 +51,7 @@ function addNotif(n){C.notifs.push({id:"n"+Date.now(),ts:Date.now(),read:false,.
 let actx;
 function beep(){if(!prof.prefs.sonido)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;[0,.3,.6,1.2,1.5,1.8].forEach(o=>{const os=actx.createOscillator(),g=actx.createGain();os.type="square";os.frequency.value=o<1?880:1046;g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(.12,t0+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.22);os.connect(g).connect(actx.destination);os.start(t0+o);os.stop(t0+o+.25)})}catch(e){}}
 let flashT=null;
-function flash(on){clearInterval(flashT);document.title="Concodo";if(on){let k=0;flashT=setInterval(()=>{document.title=++k%2?"¡Ayuda urgente! · Concodo":"Concodo"},800)}}
+function flash(on){clearInterval(flashT);document.title="Cucut";if(on){let k=0;flashT=setInterval(()=>{document.title=++k%2?"¡Ayuda urgente! · Cucut":"Cucut"},800)}}
 function showAlarm(m){
   const a=m.alert, st=data.find(s=>s.id===a.alumno);
   $("#alarm").innerHTML=`<span class="dot"></span><div style="flex:1;min-width:200px"><b>${esc(m.w)} pide ayuda · ${esc(ALERT_T[a.tipo])}</b><div>${esc(a.lugar)}${st?` · ${esc(st.nombre)} (${esc(st.curso)})`:""}${a.det?` · ${esc(a.det)}`:""}</div>${st?st.alertas.map(x=>`<div><b style="display:inline;font-size:14px">Atención:</b> ${esc(x.t)}</div>`).join(""):""}</div>
@@ -153,7 +153,7 @@ function renderPerfil(){
     ${pref("resumen","Resumen diario por correo","Disponible en la versión para el equipo")}
    </section>
    <section class="block"><h3>Apariencia</h3>
-    <div class="pref" style="cursor:default"><span><b>Tema</b><small>Cómo se ve Concodo en este dispositivo</small></span><span class="seg"><button data-act="theme-set" data-v="light" aria-pressed="${!dark}">Claro</button><button data-act="theme-set" data-v="dark" aria-pressed="${dark}">Oscuro</button></span></div>
+    <div class="pref" style="cursor:default"><span><b>Tema</b><small>Cómo se ve Cucut en este dispositivo</small></span><span class="seg"><button data-act="theme-set" data-v="light" aria-pressed="${!dark}">Claro</button><button data-act="theme-set" data-v="dark" aria-pressed="${dark}">Oscuro</button></span></div>
     <label class="pref" for="pf-col"><span><b>Menú lateral contraído</b><small>Muestra solo los iconos</small></span><input class="sw" type="checkbox" id="pf-col" data-collapse ${col?"checked":""}></label>
    </section>
    <section class="block"><h3>Datos de la demo</h3>
