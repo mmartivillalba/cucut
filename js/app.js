@@ -100,8 +100,7 @@ function act(b){
     case"hq-go":askOrSearch($("#hq").value.trim());break;
     case"ai-ex":askOrSearch(b.textContent.trim());break;
     case"ai-stop":ui.aiCtl&&ui.aiCtl.abort();break;
-    case"ai-new":if(ui.aiBusy)break;ui.curS=null;if(cur!=="asistente")location.hash="asistente";else{rp();$("#aiq").focus()}break;
-    case"ai-open":if(ui.aiBusy)break;ui.curS=id;rp();scrollChat();break;
+    case"ai-new":if(ui.aiBusy)break;ui.curS=null;rp();if(window.innerWidth>760){const i=$("#hq");if(i)i.focus()}break;
     case"ai-go":goNav(b.dataset.v);break;
     case"chat-close":closeChat();break;
     case"chat-max":ui.chatMax=!ui.chatMax;renderChatPanel();break;
@@ -183,7 +182,7 @@ function renderCentro(){
    ${K.contactos.length?K.contactos.map(c=>`<tr><td>${esc(c.n)}</td><td>${esc(c.d)}</td><td class="tel">${esc(c.t)}</td><td>${rowAct("contacto",c.id)}</td></tr>`).join(""):`<tr><td colspan="4" class="due">No hay contactos. Añade el primero.</td></tr>`}</tbody></table></div>`;
 }
 
-const VIEWS={alumnos:renderAlumnos,alumno:renderFicha,asistente:renderAsistente,perfil:renderPerfil,centro:renderCentro,inicio:renderInicio,clases:renderClases,reuniones:renderReuniones,calendario:renderCalendario,claustro:renderClaustro,guardias:renderGuardias,protocolos:renderProtocolos,tareas:renderTareas,comunicados:renderComunicados,documentos:renderDocumentos};
+const VIEWS={alumnos:renderAlumnos,alumno:renderFicha,perfil:renderPerfil,centro:renderCentro,inicio:renderInicio,clases:renderClases,reuniones:renderReuniones,calendario:renderCalendario,claustro:renderClaustro,guardias:renderGuardias,protocolos:renderProtocolos,tareas:renderTareas,comunicados:renderComunicados,documentos:renderDocumentos};
 function navBadge(k){
   if(k==="tareas"){const n=C.tareas.filter(t=>!t.done&&t.d<=TODAY).length;return n}
   if(k==="guardias"){return C.ausencias.filter(a=>a.d===TODAY).reduce((n,a)=>n+a.cob.filter(c=>c.c==="Por asignar").length,0)}
@@ -210,7 +209,7 @@ function renderNotif(){
 }
 function closeNotif(){if(ui.notifOpen){ui.notifOpen=false;renderNotif()}}
 function rp(){
-  $("#page").innerHTML=VIEWS[cur]()+(cur==="protocolos"||cur==="asistente"?"":`<p class="note">Datos de ejemplo. Los cambios se guardan solo en este navegador. El chat y las alarmas son simulados: en la versión para el equipo llegarían a todos los dispositivos, también como notificación en el móvil.</p>`);
+  $("#page").innerHTML=VIEWS[cur]()+(cur==="protocolos"?"":`<p class="note">Datos de ejemplo. Los cambios se guardan solo en este navegador. El chat y las alarmas son simulados: en la versión para el equipo llegarían a todos los dispositivos, también como notificación en el móvil.</p>`);
   updateBadges();
 }
 function route(){

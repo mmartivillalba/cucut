@@ -1,6 +1,6 @@
 /* ---------- vistas del centro ---------- */
 const NAVG=[
-  {g:"",items:[["inicio","Inicio"],["asistente","Asistente"]]},
+  {g:"",items:[["inicio","Inicio"]]},
   {g:"Alumnado",items:[["alumnos","Alumnos"],["clases","Clases"],["protocolos","Protocolos"]]},
   {g:"Agenda",items:[["calendario","Calendario"],["reuniones","Reuniones"],["guardias","Guardias"],["tareas","Tareas"]]},
   {g:"Equipo y centro",items:[["claustro","Claustro"],["documentos","Documentos"],["centro","Centro"]]}
@@ -74,35 +74,21 @@ function turnsHTML(x){
     const last=i===x.turns.length-1;
     return `<div class="bub ai"><span class="ai-badge">${svg("spark")}Asistente</span><div class="aitext" ${last?'id="ai-last"':""}>${t.pending?'<span class="thinking">Pensando…</span>':md(t.content)}</div>${t.note?`<div class="due" style="margin-top:6px">${esc(t.note)}</div>`:""}${t.nav?`<div class="toolbar" style="margin-top:10px"><button class="btn sm primary" data-act="ai-go" data-v="${t.nav}">${esc(navLabel(t.nav))}</button></div>`:""}${!t.pending&&t.content?stuLinks(t.content,t.nav):""}</div>`}).join("");
 }
-const AI_EX=["¿Qué alumnos tienen alertas importantes?","Quiero cubrir las guardias de hoy","Prepárame la reunión de la CAD","Resúmeme la semana"];
-function renderAsistente(){
-  const x=curSession();
-  return `<div class="aiview">
-   <aside class="ai-hist"><button class="btn primary" data-act="ai-new" style="width:100%">${svg("plus")} Nueva conversación</button>
-    <div class="ai-hl">${ui.sessions.length?ui.sessions.map(z=>`<button class="ai-hi" data-act="ai-open" data-id="${z.id}" aria-current="${z.id===ui.curS}"><span>${esc(z.title)}</span><small>${ago(z.ts)}</small></button>`).join(""):`<p class="due" style="padding:8px">Tus conversaciones aparecerán aquí.</p>`}</div></aside>
-   <section class="ai-main">
-    ${x&&x.turns.length?`<div class="aichat" aria-live="polite">${turnsHTML(x)}</div>`
-     :`<div class="ai-empty"><span class="ai-orb">${bird()}</span><h2>¿En qué te ayudo, ${esc(prof.nombre)}?</h2><p class="sub">Pregunta por alumnos, reuniones, guardias, tareas o el centro. Si hace falta, te llevo a la sección.</p><div class="qa">${AI_EX.map(e=>`<button class="qchip" data-act="ai-ex">${esc(e)}</button>`).join("")}</div></div>`}
-    <form class="composer-ai ai-dock" id="aiForm">${svg("spark")}<input id="aiq" type="text" placeholder="${x&&x.turns.length?"Escribe tu mensaje…":"Escribe tu pregunta…"}" autocomplete="off" aria-label="Mensaje para el asistente" ${ui.aiBusy?"disabled":""}>
-     ${ui.aiBusy?`<button type="button" class="btn sm" data-act="ai-stop">Detener</button>`:`<button class="send" aria-label="Enviar">${svg("send")}</button>`}</form>
-    ${SAMPLE_FN?"":`<p class="note">El asistente no está disponible en esta vista. Desde Inicio puedes seguir buscando alumnos por nombre.</p>`}
-   </section></div>`;
-}
 function searchGo(q){const r=results(q,null);if(r.length===1){goStudent(r[0].s.id);return}ui.al.q=q;location.hash="alumnos";if(cur==="alumnos")rp()}
 function askOrSearch(q){
   if(!q){const i=$("#hq")||$("#aiq");if(i)i.focus();return}
   if(!SAMPLE_FN){searchGo(q);return}
-  if(cur==="asistente"){askAI(q,curSession()||newSession());return}
-  const x=newSession();cur="asistente";askAI(q,x);location.hash="asistente";
+  if(cur!=="inicio"){cur="inicio";location.hash="inicio"}
+  askAI(q,curSession()||newSession());
 }
 const AI_ERR={rate_limited:"Has hecho muchas preguntas seguidas. Espera un poco y vuelve a intentarlo.",session_expired:"Tu sesión ha caducado. Vuelve a iniciar sesión en Claude.",refused:"No puedo responder a esa pregunta. Prueba a formularla de otra manera.",empty_completion:"No he obtenido respuesta. Prueba con una pregunta más concreta.",prompt_too_large:"Hay demasiados datos para una sola pregunta.",upstream_error:"Se ha cortado la conexión. Vuelve a intentarlo."};
-const scrollChat=()=>{if(cur==="asistente"){const v=$("#pageView");v.scrollTop=v.scrollHeight}};
+const scrollChat=()=>{if(cur==="inicio"){const v=$("#pageView");v.scrollTop=v.scrollHeight}};
 async function askAI(q,x){
   if(ui.aiBusy)return;
   if(!x.turns.length)x.title=q.length>60?q.slice(0,57)+"…":q;
   x.ts=Date.now();ui.sessions=[x,...ui.sessions.filter(z=>z!==x)];
   x.turns.push({role:"user",content:q});const last={role:"assistant",content:"",pending:true};x.turns.push(last);
-  ui.aiBusy=true;if(cur==="asistente"){rp();scrollChat()}
+  ui.aiBusy=true;if(cur==="inicio"){rp();scrollChat()}
   const ctl=new AbortController();ui.aiCtl=ctl;
   const turns=[{role:"user",content:aiRules()},...x.turns.slice(0,-1).filter(t=>t.content&&!t.err).slice(-12).map(t=>({role:t.role,content:t.raw||t.content}))];
   const paint=()=>{const el=$("#ai-last");if(el){el.innerHTML=md(parseDir(last.raw).clean);scrollChat()}};
@@ -112,15 +98,15 @@ async function askAI(q,x){
   }catch(e){
     const code=e&&e.code;last.raw=e&&e.text||"";
     if(code==="cancelled")last.note="Detenido.";
-    else if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(code)){SAMPLE_FN=null;last.err=true;last.note="El asistente no está disponible aquí. Desde Inicio puedes seguir buscando alumnos por nombre.";}
+    else if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(code)){SAMPLE_FN=null;last.err=true;last.note="El asistente no está disponible aquí. Puedes seguir buscando alumnos por nombre.";}
     else{last.err=!last.raw;last.note=AI_ERR[code]||AI_ERR.upstream_error}
   }
   last.pending=false;const d=parseDir(last.raw||"");last.content=d.clean;last.nav=d.nav;
   ui.aiBusy=false;ui.aiCtl=null;saveAI();
-  if(cur==="asistente"){rp();scrollChat();const i=$("#aiq");if(i&&window.innerWidth>760)i.focus()}
+  if(cur==="inicio"){rp();scrollChat();const i=$("#aiq");if(i&&window.innerWidth>760)i.focus()}
   if(d.nav&&!last.err&&last.note!=="Detenido."){
     const sid=x.id;
-    setTimeout(()=>{if(cur==="asistente"&&ui.curS===sid&&!ui.aiBusy){toast(`${navLabel(d.nav)}. Tu conversación sigue en Asistente.`);goNav(d.nav)}},1600);
+    setTimeout(()=>{if(cur==="inicio"&&ui.curS===sid&&!ui.aiBusy){toast(`${navLabel(d.nav)}. Tu conversación sigue en Inicio.`);goNav(d.nav)}},1600);
   }
 }
 
@@ -146,18 +132,24 @@ function renderInicio(){
   ];
   const chip=a=>{const inner=`${svg(a.ic)}<span>${a.l}</span>${a.n?`<span class="qn">${a.n}</span>`:""}`;
     return a.href?`<a class="qchip" href="${a.href}">${inner}</a>`:`<button class="qchip ${a.crit?"crit":""}" data-act="${a.act}" ${a.k?`data-k="${a.k}"`:""}>${inner}</button>`};
+  const sess=curSession(); const chatting=SAMPLE_FN&&sess&&sess.turns.length;
   return `
   <section class="ask">
     <p class="eyebrow">${cap(fLong(TODAY))}</p>
     <h2>${g}, ${esc(prof.nombre)}</h2>
+    ${chatting?`
+    <div class="aichat" aria-live="polite">${turnsHTML(sess)}</div>
+    <form class="composer-ai ai-dock" id="aiForm">${svg("spark")}<input id="aiq" type="text" placeholder="Escribe tu mensaje…" autocomplete="off" aria-label="Mensaje para el asistente" ${ui.aiBusy?"disabled":""}>
+      ${ui.aiBusy?`<button type="button" class="btn sm" data-act="ai-stop">Detener</button>`:`<button class="send" aria-label="Enviar">${svg("send")}</button>`}</form>
+    <p class="aihint"><button class="link" data-act="ai-new">Empezar una pregunta nueva</button></p>`:`
     <p class="sub">${SAMPLE_FN?"Pregúntame lo que necesites o busca un alumno. Si hace falta, te llevo a la sección.":"¿Qué necesitas? Busca un alumno o elige una acción rápida."}</p>
     <div class="composer-ai">${svg(SAMPLE_FN?"spark":"search")}
       <input id="hq" type="search" placeholder="${SAMPLE_FN?"Pregunta algo o escribe el nombre de un alumno…":"Escribe el nombre de un alumno, un curso o una palabra clave…"}" autocomplete="off" aria-label="${SAMPLE_FN?"Pregunta al asistente o busca un alumno":"Buscar alumno"}">
       <button class="send" data-act="hq-go" aria-label="${SAMPLE_FN?"Enviar":"Buscar"}">${svg("send")}</button>
       <div class="sugg" id="sugg" hidden></div>
     </div>
-    ${SAMPLE_FN?`<p class="aihint">Prueba: <button class="link" data-act="ai-ex">¿Qué alumnos tienen alertas importantes?</button> · <button class="link" data-act="ai-ex">Quiero cubrir las guardias de hoy</button></p>`:""}
-    <div class="qa" aria-label="Acciones rápidas">${ui.sessions.length&&SAMPLE_FN?`<a class="qchip" href="#asistente">${svg("spark")}<span>Seguir la conversación</span></a>`:""}${(ui.qaMore?QA:QA.slice(0,4)).map(chip).join("")}${ui.qaMore?"":`<button class="qchip" data-act="qa-more">${svg("plus")}<span>Más acciones</span></button>`}</div>
+    ${SAMPLE_FN?`<p class="aihint">Prueba: <button class="link" data-act="ai-ex">¿Qué alumnos tienen alertas importantes?</button> · <button class="link" data-act="ai-ex">Quiero cubrir las guardias de hoy</button></p>`:""}`}
+    <div class="qa" aria-label="Acciones rápidas">${(ui.qaMore?QA:QA.slice(0,4)).map(chip).join("")}${ui.qaMore?"":`<button class="qchip" data-act="qa-more">${svg("plus")}<span>Más acciones</span></button>`}</div>
   </section>
   ${activeAlerts().length?`<div class="alerts" style="margin-top:24px">${activeAlerts().map(m=>`<div class="alert crit"><div style="flex:1;min-width:0"><b>Ayuda urgente · ${esc(m.w)}</b>${esc(ALERT_T[m.alert.tipo])} · ${esc(m.alert.lugar)}${m.alert.por?` · Va: ${esc(m.alert.por)}`:" · Nadie ha respondido todavía"}</div><button class="btn sm" data-act="alarm-see" data-id="${m.id}">Ver</button></div>`).join("")}</div>`:""}
   <section class="daycard" aria-label="Tu día">

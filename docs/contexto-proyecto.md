@@ -21,13 +21,13 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 
 ## Arquitectura de la aplicación (estilo SaaS estándar)
 - **Menú lateral izquierdo** con iconos, plegable; cajón en móvil.
-  - **General**: Inicio · Asistente
+  - **General**: Inicio (con el asistente de IA integrado)
   - **Alumnado**: Alumnos · Clases · Protocolos
   - **Agenda**: Calendario · Reuniones · Guardias (contador por asignar hoy) · Tareas (contador vencidas/hoy)
   - **Equipo y centro**: Claustro · Documentos · Centro
 - **Barra superior**: ruta de navegación (p. ej. «Alumnado / Alumnos / Nombre»), **Pedir ayuda**, **centro de notificaciones** (Notificaciones y Comunicados), botón **claro/oscuro**, **avatar con menú de cuenta**.
 - **Chat flotante** del claustro abajo a la derecha, ampliable; pantalla completa en móvil.
-- **Cada página tiene su propia URL** (enlace con #): #inicio, #asistente, #alumnos, #clases, #reuniones, #guardias, #centro, #perfil, etc.
+- **Cada página tiene su propia URL** (enlace con #): #inicio, #alumnos, #clases, #reuniones, #guardias, #centro, #perfil, etc.
 - **Ficha de alumno con URL propia y submenú**: `#alumno-<id>` (Resumen), `#alumno-<id>-datos`, `-nee`, `-social`, `-historial`.
 
 ## Código (repositorio GitHub)
@@ -36,7 +36,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - Fuera de claude.ai el asistente IA no funciona (depende de `window.claude`); la caja de Inicio pasa a ser solo buscador.
 
 ## Identidad visual (desde v16): sistema de diseño de Cucut
-- **Nombre y logotipo**: Cucut. El logotipo es la silueta de un cucut (cuco) en un solo tono salvia, minimal, inspirada en el isotipo de Baker (withbaker.com). Va en la barra lateral junto al nombre en Newsreader, como favicon y en la pantalla vacía del Asistente. El trazo está en `js/datos.js` (`BIRD_D`, función `bird()`) y hereda `currentColor`.
+- **Nombre y logotipo**: Cucut. El logotipo es la silueta de un cucut (cuco) en un solo tono salvia, minimal, inspirada en el isotipo de Baker (withbaker.com). Va en la barra lateral junto al nombre en Newsreader y como favicon. El trazo está en `js/datos.js` (`BIRD_D`, función `bird()`) y hereda `currentColor`.
 - **Proporciones y componentes de la interfaz de Claude**: barra lateral de 288px (56px plegada) con filas de 32px y lo activo en neutro; barra superior de 52px sin borde; texto de interfaz a 14px; botones de 32px con radio de 8px y borde fino; campos de 36px; tarjetas con radio de 12px y sombra mínima; menús con filas de 32px; modales con radio de 16px; segmentos en cápsula gris; compositor tipo tarjeta (texto arriba, acciones y envío abajo); respuestas del asistente sin burbuja y en serif, mensajes propios en burbuja neutra.
 - **Paleta crema y salvia**: fondo crema #FAF8F3, barra lateral #F3F0E7, superficies #FFFEFB; tinta #1D1C18; acento salvia #4A7560. Modo oscuro cálido (#262623, barra #1E1E1B) con salvia clara #9CC3AA. Rojo solo para urgencias. Sin cristal ni degradados.
 - **Tipografía**: titulares en **Newsreader** (serif ligera), interfaz en **Figtree**.
@@ -53,8 +53,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - **Listado primero, detalle en su propia página**: las secciones con registros (como Alumnos) muestran primero un listado general con buscador y filtros, y cada registro abre su página con URL, submenú y opciones de gestión.
 
 ## Definición funcional (prototipo)
-- **Inicio**: saludo, caja de asistente IA + buscador (sugerencias de alumnos; enviar abre sesión en Asistente), acciones rápidas, alertas de ayuda activas y «Tu día» en tarjeta flotante con pestañas, justo debajo.
-- **Asistente**: chat de IA real sobre los datos del centro, con historial de conversaciones; lleva a la sección o ficha adecuada según la petición.
+- **Inicio**: saludo, caja de asistente IA + buscador (sugerencias de alumnos; al preguntar, la conversación se muestra ahí mismo, con enlace para empezar una pregunta nueva), acciones rápidas, alertas de ayuda activas y «Tu día» en tarjeta flotante con pestañas, justo debajo. El asistente es un chat de IA real sobre los datos del centro y puede llevar a la sección o ficha adecuada según la petición.
 - **Alumnos (listado)**: cabecera con «+ Nuevo alumno»; buscador (nombre, curso o cualquier palabra de la ficha) y **filtros por clase, etapa, edad, etiqueta (NEE, Servicios sociales, Salud, AFA) y «Con alertas»**; orden por nombre, clase, edad o alertas primero; «Quitar filtros»; tabla con alumno, clase, edad, tutor/a, etiquetas y alertas. Cada fila abre la ficha.
 - **Ficha del alumno (página propia)**: volver a Alumnos; cabecera con nombre, clase, edad, tutor/a y etiquetas; **acciones**: Añadir nota, Editar, Preguntar al asistente, Eliminar ficha; **alertas** con añadir y quitar; **submenú**: Resumen, Datos y familia, NEE y adaptaciones, Servicios sociales y salud (editables), Historial.
 - **Clases**, **Protocolos**, **Calendario**, **Reuniones**, **Guardias**, **Contactos externos**: añadir, editar y eliminar. Guardias: asignar quién cubre cada franja.
@@ -79,7 +78,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - Comunicados en el centro de notificaciones.
 - El perfil de Amanda es una página aparte (Mi perfil).
 - «Restaurar datos de ejemplo» vive solo en Mi perfil.
-- La caja de Inicio es buscador y entrada al asistente; la conversación vive en la página Asistente.
+- La caja de Inicio es buscador y entrada al asistente; ya no hay una página Asistente aparte — la conversación se muestra en la propia Inicio (28/11/2026: se quitó la página Asistente porque era redundante con Inicio y, fuera de claude.ai, solo mostraba el aviso de que no estaba disponible).
 - El asistente puede llevar a la sección o ficha adecuada.
 - Alumnos separado en **listado general** + **ficha con URL propia** (v14).
 - La skill «impeccable» no está disponible en la cuenta; el rediseño v12 se hizo con la skill de diseño de interfaces disponible.
@@ -128,3 +127,4 @@ Todo sobre la cuenta de Cloudflare que ya usa el usuario para sus otros proyecto
 - **28/11/2026** — Preparado el despliegue de pruebas: Cloudflare Worker con Basic Auth (`worker/staging-auth.js`) sirviendo los archivos estáticos, apuntado a `cucut.martivillalba.com` (`wrangler.jsonc`). Pendiente ejecutar `wrangler deploy` para que quede en línea.
 - **28/11/2026** — Despliegue de pruebas en línea: Worker "cucut" conectado por Git a GitHub (Workers Builds), dominio personalizado `cucut.martivillalba.com` (DNS y TLS gestionados por Cloudflare) y `run_worker_first: true` para que el Worker se aplique siempre. Credenciales de Amanda: usuario `amanda`, contraseña guardada como secreto del Worker.
 - **28/11/2026** — El Basic Auth no funcionaba (el secreto solo se había guardado como variable de build, no de runtime). Se quita el usuario/contraseña de momento y se deja el staging solo con `X-Robots-Tag: noindex, nofollow`.
+- **28/11/2026** — Se quita la página Asistente: era redundante con Inicio (que ya tenía la caja de preguntar/buscar) y, fuera de claude.ai, solo mostraba el aviso de que no estaba disponible. La conversación con el asistente se muestra ahora directamente en Inicio, con un enlace para empezar una pregunta nueva.
