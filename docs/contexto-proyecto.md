@@ -69,6 +69,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - Los 12 comentarios aplicados en v7 siguen abiertos en el artifact porque no se enviaron a Claude. Los comentarios enviados a Claude (v8-v15) tienen respuesta en su hilo.
 
 ## Decisiones tomadas
+- **Fase de pruebas con Amanda**: desplegar el prototipo (datos ficticios) en `cucut.martivillalba.com`, protegido con usuario y contraseña (Cloudflare Worker + Basic Auth), al mínimo coste (capa gratuita). Solo para que Amanda lo pruebe y dé feedback; no es la versión compartida con datos reales.
 - El proyecto pasa a llamarse **Cucut** (27/11/2026).
 - Se adopta el sistema de diseño de Claude (proporciones y componentes) con colores crema y salvia propios.
 - «SAT» = **SaaS**: estructura estándar de aplicación SaaS.
@@ -83,13 +84,25 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - El código se trabaja en GitHub, en el repositorio **cucut**, separado en HTML, CSS y JS.
 
 ## Decisiones pendientes / próximos pasos
-1. Feedback de v14-v15.
+0. **Confirmar el despliegue de pruebas**: comprobar que `martivillalba.com` está como zona en la cuenta de Cloudflare, ejecutar `npx wrangler deploy` (ver README) y pasar a Amanda la URL y la contraseña.
+1. Feedback de v14-v15 y del staging con Amanda.
 2. Aplicar el mismo patrón listado → página propia a otras secciones si hace falta (clases, reuniones, docentes).
 3. **IA con datos reales**: decidir si se permite enviar información de menores al asistente y en qué condiciones. Fuera de claude.ai habría que conectarlo a una API desde un servidor propio.
 4. Posibles mejoras: acciones del asistente con confirmación, más filtros (tutor, NEE concreta), exportar listados, CRUD de docentes y documentos, comunicados editables, mensajes directos.
 5. **Chat del claustro, alarmas y notificaciones reales**: versión compartida con servidor y push al móvil.
 6. **Protección de datos** (RGPD/LOPDGDD): alojamiento y permisos por rol. El repositorio **cucut es público**: valorar hacerlo privado y no subir nunca datos reales.
 7. Versión compartida para el equipo con usuarios, inicio de sesión y permisos por rol.
+
+## Stack recomendado (cuando se pase de pruebas a real)
+Todo sobre la cuenta de Cloudflare que ya usa el usuario para sus otros proyectos (mismo panel, sin aprender herramientas nuevas):
+
+- **Fase actual (prueba con Amanda)**: estático + Basic Auth sobre Cloudflare Workers. Sin servidor, sin base de datos, coste 0. Vale mientras los datos sean ficticios y solo entre Amanda.
+- **Fase 2 (uso compartido del claustro, datos reales de alumnado)**:
+  - **Login real por persona**: sustituir el usuario/contraseña único por **Cloudflare Access** (Zero Trust) — login por email con código, hasta 50 usuarios gratis, y queda registrado quién entra y cuándo (útil para el requisito de trazabilidad del RGPD/LOPDGDD).
+  - **Base de datos**: **Cloudflare D1** (SQLite gestionado), con `primary_location_hint` en Europa (`weur`/`eeur`) para que los datos no salgan de la UE. Sigue siendo Worker + API, sin servidor que mantener.
+  - **Documentos adjuntos**: **Cloudflare R2** (como ya usa en otros proyectos) en vez de guardarlos en el propio repositorio.
+  - **Backend**: el mismo Worker, ahora con una pequeña API en vez de servir solo estáticos; es la evolución natural de lo desplegado en la fase de pruebas.
+  - **Antes de subir un solo dato real**: son datos de menores con categorías especiales (salud, servicios sociales, NEE) — conviene una evaluación de impacto (DPIA) y decidir permisos por rol (quién ve qué) antes de activar esta fase, no después.
 
 ## Registro de cambios
 - **08/11/2026** — Definición del objetivo y del alcance. Prototipo v1 publicado con datos ficticios.
@@ -110,3 +123,4 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - **09/11/2026** — v15 (comentario): tarjeta «Tu día» más cerca del bloque del chat en Inicio.
 - **27/11/2026** — Código de la v15 subido a GitHub (mmartivillalba/cucut), separado en index.html, css/styles.css y js/ (datos, estado, vistas, app), con README y este documento en docs/.
 - **27/11/2026** — v16: cambio de nombre a **Cucut**, logotipo de cucut en un solo tono, y rediseño con proporciones y componentes estilo Claude en crema y salvia (claro y oscuro).
+- **28/11/2026** — Preparado el despliegue de pruebas: Cloudflare Worker con Basic Auth (`worker/staging-auth.js`) sirviendo los archivos estáticos, apuntado a `cucut.martivillalba.com` (`wrangler.jsonc`). Pendiente ejecutar `wrangler deploy` para que quede en línea.

@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cucut-staging",
+  "main": "worker/staging-auth.js",
+  "compatibility_date": "2026-11-28",
+  "route": "https://cucut.martivillalba.com/*",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+}

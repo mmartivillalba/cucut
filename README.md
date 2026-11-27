@@ -38,9 +38,26 @@ Ficha de alumno: `#alumno-<id>` y sus pestañas `-datos`, `-nee`, `-social`, `-h
 
 El asistente usa la capacidad de los artifacts de claude.ai (`window.claude`). **Fuera de claude.ai no está disponible**: la caja de Inicio pasa a funcionar como buscador de alumnos. Para usarlo fuera habría que conectarlo a una API (por ejemplo la de Anthropic) desde un servidor propio.
 
+## Despliegue de pruebas (staging)
+
+Para que Amanda pueda probarlo fuera de claude.ai y dar feedback, se publica tal cual (datos ficticios, todo en el navegador de quien lo usa) en `cucut.martivillalba.com`, protegido con usuario y contraseña (HTTP Basic Auth) mediante un Cloudflare Worker — mismo patrón que otros proyectos del usuario (p. ej. MiCasaCalma). Coste: la capa gratuita de Cloudflare Workers.
+
+`worker/staging-auth.js` exige usuario y contraseña antes de servir los archivos estáticos; `wrangler.jsonc` apunta ese Worker a `cucut.martivillalba.com` (requiere que `martivillalba.com` ya esté como zona de Cloudflare en la misma cuenta). La contraseña vive solo como secreto del Worker, nunca en el repositorio.
+
+Para desplegar o actualizar:
+
+```bash
+npm install
+npx wrangler login              # solo la primera vez
+npx wrangler secret put STAGING_PASSWORD   # pide la contraseña de Amanda
+npx wrangler deploy
+```
+
+El usuario por defecto es `amanda` (cambiable con el secreto `STAGING_USER`).
+
 ## Protección de datos
 
-Antes de introducir datos reales hay que decidir alojamiento, permisos por rol e inicio de sesión: son datos de menores con categorías especiales según el RGPD/LOPDGDD. **No subas datos reales a este repositorio**, y menos mientras sea público.
+Antes de introducir datos reales hay que decidir alojamiento, permisos por rol e inicio de sesión: son datos de menores con categorías especiales según el RGPD/LOPDGDD. **No subas datos reales a este repositorio**, y menos mientras sea público. El staging de pruebas sigue con datos ficticios.
 
 ## Prototipo original (cuando se llamaba Concodo)
 
