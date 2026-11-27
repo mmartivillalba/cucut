@@ -3,7 +3,6 @@
   "name": "cucut",
   "main": "worker/staging-auth.js",
   "compatibility_date": "2025-09-01",
-  "route": "https://cucut.martivillalba.com/*",
   "assets": {
     "directory": "./",
     "binding": "ASSETS"
