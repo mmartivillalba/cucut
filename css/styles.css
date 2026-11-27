@@ -1,7 +1,7 @@
 /* Cucut · sistema de diseño
    Proporciones y componentes inspirados en la interfaz de Claude (barra lateral de 288px, filas de 32px,
    botones de 32px con radio 8px, bordes finos, compositor tipo tarjeta, respuestas en serif),
-   con la paleta propia de Cucut: crema y salvia, claro y oscuro. Sin cristal ni degradados. */
+   con la paleta propia de Cucut: crema y salvia, claro y oscuro, y un degradado suave en la zona superior. Sin cristal. */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 img{max-width:100%}
@@ -30,6 +30,8 @@ img{max-width:100%}
   --sh-1:0 1px 2px rgba(40,32,18,.05);
   --sh-2:0 4px 20px rgba(40,32,18,.045);
   --sh-3:0 12px 32px -6px rgba(40,32,18,.14),0 2px 6px rgba(40,32,18,.05);
+  /* Degradado suave en la zona superior (como el diseño original) */
+  --top-glow-1:rgba(244,203,168,.4); --top-glow-2:rgba(196,222,206,.5);
   /* Tipografía */
   --display:"Newsreader",ui-serif,Georgia,"Times New Roman",serif;
   --body:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -45,7 +47,8 @@ img{max-width:100%}
   --accent:#9CC3AA; --accent-2:#9CC3AA; --accent-h:#B3D3BE; --accent-soft:rgba(156,195,170,.14); --on-accent:#13201A;
   --warn:#E2B068; --warn-soft:rgba(226,176,104,.14); --crit:#EE9A8C; --crit-soft:rgba(238,154,140,.13); --info:#A6BDEB; --info-soft:rgba(166,189,235,.13);
   --on-crit:#2A0E0A; --shadow:rgba(0,0,0,.4);
-  --sh-1:0 1px 2px rgba(0,0,0,.25); --sh-2:0 4px 20px rgba(0,0,0,.18); --sh-3:0 14px 36px -6px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.25)}}
+  --sh-1:0 1px 2px rgba(0,0,0,.25); --sh-2:0 4px 20px rgba(0,0,0,.18); --sh-3:0 14px 36px -6px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.25);
+  --top-glow-1:rgba(150,95,55,.16); --top-glow-2:rgba(47,107,91,.18)}}
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#262623; --side-bg:#1E1E1B; --bg:#30302C; --surface:#2B2B28; --surface-solid:#30302C;
@@ -54,7 +57,8 @@ img{max-width:100%}
   --accent:#9CC3AA; --accent-2:#9CC3AA; --accent-h:#B3D3BE; --accent-soft:rgba(156,195,170,.14); --on-accent:#13201A;
   --warn:#E2B068; --warn-soft:rgba(226,176,104,.14); --crit:#EE9A8C; --crit-soft:rgba(238,154,140,.13); --info:#A6BDEB; --info-soft:rgba(166,189,235,.13);
   --on-crit:#2A0E0A; --shadow:rgba(0,0,0,.4);
-  --sh-1:0 1px 2px rgba(0,0,0,.25); --sh-2:0 4px 20px rgba(0,0,0,.18); --sh-3:0 14px 36px -6px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.25)}
+  --sh-1:0 1px 2px rgba(0,0,0,.25); --sh-2:0 4px 20px rgba(0,0,0,.18); --sh-3:0 14px 36px -6px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.25);
+  --top-glow-1:rgba(150,95,55,.16); --top-glow-2:rgba(47,107,91,.18)}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -90,7 +94,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .shell.collapsed .collapse{justify-content:center}
 .shell.collapsed .collapse .i{transform:rotate(180deg)}
 .shell.collapsed .side-top{justify-content:center;padding-inline:0}
-.maincol{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);min-width:0;min-height:0}
+.maincol{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);min-width:0;min-height:0;
+  background-color:var(--paper);background-repeat:no-repeat;
+  background-image:radial-gradient(900px 420px at 12% -14%,var(--top-glow-1),transparent 60%),radial-gradient(760px 380px at 92% -10%,var(--top-glow-2),transparent 58%)}
 .pageView{min-width:0}
 .topbar{display:flex;align-items:center;gap:10px;min-height:60px;background:var(--surface);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .iconbtn.hamb{display:none}

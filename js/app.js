@@ -346,7 +346,7 @@ function setTheme(t,store){
 }
 $("#themeBtn").addEventListener("click",()=>setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true));
 let savedTheme=null;try{savedTheme=localStorage.getItem("concodo-theme")}catch(e){}
-if(savedTheme!=="light"&&savedTheme!=="dark")savedTheme=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+if(savedTheme!=="light"&&savedTheme!=="dark")savedTheme="light";
 setTheme(savedTheme,false);
 
 /* ---------- arranque ---------- */
