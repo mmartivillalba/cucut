@@ -69,9 +69,9 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - Los 12 comentarios aplicados en v7 siguen abiertos en el artifact porque no se enviaron a Claude. Los comentarios enviados a Claude (v8-v15) tienen respuesta en su hilo.
 
 ## Decisiones tomadas
-- **Fase de pruebas con Amanda**: desplegar el prototipo (datos ficticios) en `cucut.martivillalba.com`, protegido con usuario y contraseña (Cloudflare Worker + Basic Auth), al mínimo coste (capa gratuita). Solo para que Amanda lo pruebe y dé feedback; no es la versión compartida con datos reales.
-- El Worker se despliega como proyecto **Workers Builds** conectado directamente al repo de GitHub (mismo patrón que `micasacalma-staging`): cada `git push` a `main` reconstruye y publica solo. El dominio se gestiona como **Dominio personalizado** de Cloudflare Workers (no como «ruta»), porque así Cloudflare crea él solo el registro DNS y el certificado; una ruta sola no basta. Se usa `"run_worker_first": true` en la config de assets para que el Worker (y por tanto el Basic Auth) se ejecute en *toda* petición — sin esto, Cloudflare sirve los archivos estáticos directamente desde el borde sin pasar por el código y la contraseña no protegería nada.
-- Se decide no activar también Cloudflare Access en esta fase de pruebas, para no duplicar el control de acceso con el Basic Auth del propio Worker; se puede añadir más adelante si hace falta.
+- **Fase de pruebas con Amanda**: desplegar el prototipo (datos ficticios) en `cucut.martivillalba.com`, al mínimo coste (capa gratuita). Solo para que Amanda lo pruebe y dé feedback; no es la versión compartida con datos reales.
+- El Worker se despliega como proyecto **Workers Builds** conectado directamente al repo de GitHub (mismo patrón que `micasacalma-staging`): cada `git push` a `main` reconstruye y publica solo. El dominio se gestiona como **Dominio personalizado** de Cloudflare Workers (no como «ruta»), porque así Cloudflare crea él solo el registro DNS y el certificado; una ruta sola no basta. Se usa `"run_worker_first": true` en la config de assets para que el Worker se ejecute en *toda* petición.
+- **Se probó primero con usuario y contraseña (Basic Auth)**, pero el secreto quedó solo como variable de *build* y no como secreto de *runtime*, así que nunca dejaba entrar a nadie (`env.STAGING_PASSWORD` llegaba vacío al código). Al detectarlo (28/11/2026), se decide **quitar el usuario/contraseña de momento** y dejar el staging solo con la cabecera `X-Robots-Tag: noindex, nofollow` (no indexable en buscadores), confiando en que el enlace no se comparte públicamente. Si hace falta, se puede volver a proteger con Basic Auth (esta vez como secreto de runtime) o con Cloudflare Access.
 - El proyecto pasa a llamarse **Cucut** (27/11/2026).
 - Se adopta el sistema de diseño de Claude (proporciones y componentes) con colores crema y salvia propios.
 - «SAT» = **SaaS**: estructura estándar de aplicación SaaS.
@@ -86,7 +86,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 - El código se trabaja en GitHub, en el repositorio **cucut**, separado en HTML, CSS y JS.
 
 ## Decisiones pendientes / próximos pasos
-0. ~~Confirmar el despliegue de pruebas~~ — **hecho (28/11/2026)**: en línea en https://cucut.martivillalba.com (usuario `amanda`; contraseña solo como secreto del Worker, nunca en el repo — ver README).
+0. ~~Confirmar el despliegue de pruebas~~ — **hecho (28/11/2026)**: en línea en https://cucut.martivillalba.com, sin usuario/contraseña por ahora (solo `noindex`); el enlace no debería compartirse más allá de Amanda.
 1. Feedback de v14-v15 y del staging con Amanda.
 2. Aplicar el mismo patrón listado → página propia a otras secciones si hace falta (clases, reuniones, docentes).
 3. **IA con datos reales**: decidir si se permite enviar información de menores al asistente y en qué condiciones. Fuera de claude.ai habría que conectarlo a una API desde un servidor propio.
@@ -126,4 +126,5 @@ Todo sobre la cuenta de Cloudflare que ya usa el usuario para sus otros proyecto
 - **27/11/2026** — Código de la v15 subido a GitHub (mmartivillalba/cucut), separado en index.html, css/styles.css y js/ (datos, estado, vistas, app), con README y este documento en docs/.
 - **27/11/2026** — v16: cambio de nombre a **Cucut**, logotipo de cucut en un solo tono, y rediseño con proporciones y componentes estilo Claude en crema y salvia (claro y oscuro).
 - **28/11/2026** — Preparado el despliegue de pruebas: Cloudflare Worker con Basic Auth (`worker/staging-auth.js`) sirviendo los archivos estáticos, apuntado a `cucut.martivillalba.com` (`wrangler.jsonc`). Pendiente ejecutar `wrangler deploy` para que quede en línea.
-- **28/11/2026** — Despliegue de pruebas en línea: Worker "cucut" conectado por Git a GitHub (Workers Builds), dominio personalizado `cucut.martivillalba.com` (DNS y TLS gestionados por Cloudflare) y `run_worker_first: true` para que el Basic Auth se aplique siempre. Credenciales de Amanda: usuario `amanda`, contraseña guardada como secreto del Worker.
+- **28/11/2026** — Despliegue de pruebas en línea: Worker "cucut" conectado por Git a GitHub (Workers Builds), dominio personalizado `cucut.martivillalba.com` (DNS y TLS gestionados por Cloudflare) y `run_worker_first: true` para que el Worker se aplique siempre. Credenciales de Amanda: usuario `amanda`, contraseña guardada como secreto del Worker.
+- **28/11/2026** — El Basic Auth no funcionaba (el secreto solo se había guardado como variable de build, no de runtime). Se quita el usuario/contraseña de momento y se deja el staging solo con `X-Robots-Tag: noindex, nofollow`.

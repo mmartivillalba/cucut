@@ -40,16 +40,15 @@ El asistente usa la capacidad de los artifacts de claude.ai (`window.claude`). *
 
 ## Despliegue de pruebas (staging)
 
-En línea en **https://cucut.martivillalba.com**, protegido con usuario y contraseña (HTTP Basic Auth), para que Amanda pueda probarlo fuera de claude.ai y dar feedback (datos ficticios, todo en el navegador de quien lo usa). Coste: la capa gratuita de Cloudflare Workers.
+En línea en **https://cucut.martivillalba.com**, sin usuario ni contraseña por ahora (solo se comparte el enlace directamente con quien lo prueba), con la cabecera `X-Robots-Tag: noindex, nofollow` para que no aparezca en buscadores. Coste: la capa gratuita de Cloudflare Workers.
 
 El proyecto está conectado por Git en el panel de Cloudflare (Workers Builds): cada `git push` a `main` reconstruye y publica solo, sin necesidad de ejecutar `wrangler deploy` a mano — mismo patrón que otros proyectos del usuario (p. ej. MiCasaCalma).
 
-- `worker/staging-auth.js` exige usuario y contraseña antes de servir los archivos estáticos.
-- `wrangler.jsonc` incluye `"run_worker_first": true`: imprescindible para que el Worker (y por tanto el Basic Auth) se ejecute en *toda* petición — sin esto, Cloudflare serviría los archivos estáticos directamente desde el borde, sin pasar por el código, y la contraseña no protegería nada.
+- `worker/staging-auth.js` sirve los archivos estáticos y añade `noindex`/`no-store`; ya no pide usuario y contraseña.
+- `wrangler.jsonc` incluye `"run_worker_first": true`: así el Worker se ejecuta en *toda* petición (necesario para que las cabeceras se apliquen siempre) — sin esto, Cloudflare serviría los archivos estáticos directamente desde el borde, sin pasar por el código.
 - El dominio `cucut.martivillalba.com` está conectado como **Dominio personalizado** del Worker en el panel (Cloudflare gestiona el DNS y el certificado TLS solo); no se declara como `route` en `wrangler.jsonc`.
-- La contraseña vive solo como secreto del Worker (`STAGING_PASSWORD`), nunca en el repositorio. El usuario por defecto es `amanda` (secreto `STAGING_USER`).
 
-Para cambiar la contraseña de Amanda: panel de Cloudflare → Workers y Pages → **cucut** → Configuración → Variables y secretos.
+Si más adelante se quiere volver a proteger con usuario y contraseña (o con Cloudflare Access), es cuestión de reactivar el Basic Auth en `worker/staging-auth.js`.
 
 ## Protección de datos
 
