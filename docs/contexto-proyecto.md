@@ -1,0 +1,106 @@
+# Concodo — Contexto del proyecto
+
+_Última actualización: 27 de noviembre de 2026_
+
+## Norma de trabajo
+**Cada vez que se haga una mejora, cambio o aportación al proyecto, Claude debe actualizar este documento automáticamente**, sin esperar a que se lo pidan: estado actual, decisiones tomadas, próximos pasos y una entrada en el registro de cambios al final.
+
+## Objetivo
+Crear un gestor centralizado donde se reúna toda la información importante de cada alumno/usuario y del día a día del claustro, compartida entre los distintos agentes que intervienen: centro educativo (escuelas e institutos), AFA, servicios sociales, orientación/EAP, salud, etc.
+
+## Problema que resuelve
+- Cada vez hay más diversidad educativa, casuísticas y problemáticas por alumno, y es muy difícil recordar todas las historias.
+- Actualmente la información está en Google Drive: es lento y hay que rebuscar entre documentos.
+- La comunicación del claustro se hace por WhatsApp, que es privado y personal; muchos docentes no están de acuerdo en usarlo.
+- Se necesita llegar a la información de forma rápida y fácil: escribir el nombre de un alumno y acceder a todo, tener a mano clases, reuniones y demás gestiones, y poder pedir ayuda urgente al resto del equipo.
+
+## Usuaria principal
+- **Amanda** gestiona la información. Tiene su propia página **Mi perfil**.
+
+## Arquitectura de la aplicación (estilo SaaS estándar)
+- **Menú lateral izquierdo** con iconos, plegable; cajón en móvil.
+  - **General**: Inicio · Asistente
+  - **Alumnado**: Alumnos · Clases · Protocolos
+  - **Agenda**: Calendario · Reuniones · Guardias (contador por asignar hoy) · Tareas (contador vencidas/hoy)
+  - **Equipo y centro**: Claustro · Documentos · Centro
+- **Barra superior**: ruta de navegación (p. ej. «Alumnado / Alumnos / Nombre»), **Pedir ayuda**, **centro de notificaciones** (Notificaciones y Comunicados), botón **claro/oscuro**, **avatar con menú de cuenta**.
+- **Chat flotante** del claustro abajo a la derecha, ampliable; pantalla completa en móvil.
+- **Cada página tiene su propia URL** (enlace con #): #inicio, #asistente, #alumnos, #clases, #reuniones, #guardias, #centro, #perfil, etc.
+- **Ficha de alumno con URL propia y submenú**: `#alumno-<id>` (Resumen), `#alumno-<id>-datos`, `-nee`, `-social`, `-historial`.
+
+## Código (repositorio GitHub)
+- Repositorio: **mmartivillalba/cucut** (rama `main`).
+- Separado en `index.html`, `css/styles.css` y `js/` (`datos.js`, `estado.js`, `vistas.js`, `app.js`), sin compilación. Se abre directamente `index.html`.
+- Fuera de claude.ai el asistente IA no funciona (depende de `window.claude`); la caja de Inicio pasa a ser solo buscador.
+
+## Identidad visual (desde v12): «lino y eucalipto»
+- **Minimal, fresco y moderno**: superficies de **cristal**, **gradientes suaves** de fondo (melocotón, salvia, lavanda), bordes redondeados amplios, sombras difusas, sin mayúsculas en etiquetas.
+- **Tipografía**: titulares en **Newsreader** (serif), texto e interfaz en **Figtree**.
+- **Modo claro cálido** (fondo lino, tinta marrón cálida) y **modo oscuro** cálido.
+- **Acento** eucalipto en degradado; rojo cálido solo para urgencias.
+
+## Criterios de diseño acordados
+- Los **botones principales de cada sección van arriba**, nunca abajo.
+- **Tarjetas horizontales**: bloques a lo ancho con los campos repartidos en columnas.
+- Todo listado gestionable tiene **añadir, editar y eliminar** (modal común; eliminar con confirmación en la página).
+- **Inicio con aspecto de asistente/chat de IA** con acciones rápidas.
+- **Evitar el estrés visual**: espacio, bloque principal centrado, pocas opciones visibles, pestañas, una sola tarjeta flotante para «Tu día».
+- En Inicio, «Tu día» queda **cerca del bloque del chat** (visible en la primera pantalla), sin grandes huecos entre ambos.
+- Los desplegables siempre por encima del resto.
+- **Listado primero, detalle en su propia página**: las secciones con registros (como Alumnos) muestran primero un listado general con buscador y filtros, y cada registro abre su página con URL, submenú y opciones de gestión.
+
+## Definición funcional (prototipo)
+- **Inicio**: saludo, caja de asistente IA + buscador (sugerencias de alumnos; enviar abre sesión en Asistente), acciones rápidas, alertas de ayuda activas y «Tu día» en tarjeta flotante con pestañas, justo debajo.
+- **Asistente**: chat de IA real sobre los datos del centro, con historial de conversaciones; lleva a la sección o ficha adecuada según la petición.
+- **Alumnos (listado)**: cabecera con «+ Nuevo alumno»; buscador (nombre, curso o cualquier palabra de la ficha) y **filtros por clase, etapa, edad, etiqueta (NEE, Servicios sociales, Salud, AFA) y «Con alertas»**; orden por nombre, clase, edad o alertas primero; «Quitar filtros»; tabla con alumno, clase, edad, tutor/a, etiquetas y alertas. Cada fila abre la ficha.
+- **Ficha del alumno (página propia)**: volver a Alumnos; cabecera con nombre, clase, edad, tutor/a y etiquetas; **acciones**: Añadir nota, Editar, Preguntar al asistente, Eliminar ficha; **alertas** con añadir y quitar; **submenú**: Resumen, Datos y familia, NEE y adaptaciones, Servicios sociales y salud (editables), Historial.
+- **Clases**, **Protocolos**, **Calendario**, **Reuniones**, **Guardias**, **Contactos externos**: añadir, editar y eliminar. Guardias: asignar quién cubre cada franja.
+- **Tareas**: casillas grandes y visibles.
+- **Información del centro**, **Mi perfil**, **Chat del claustro**, **Pedir ayuda urgente**, **Notificaciones**, **Comunicados**, **Claustro**, **Documentos**: como en versiones anteriores.
+
+## Estado actual
+- Prototipo HTML publicado como artifact «Concodo» (versión 15): https://claude.ai/artifact/EgADouVnhaVE8XtNthxBzE
+- Código de la v15 subido a GitHub (mmartivillalba/cucut) para seguir trabajando desde ahí.
+- Datos **ficticios**. Todo se guarda solo en el navegador de quien lo usa; las respuestas del chat del claustro son simuladas.
+- El **asistente IA es real** (capacidad del artifact para preguntar a Claude con la cuenta de quien lo usa) solo dentro de claude.ai.
+- Los 12 comentarios aplicados en v7 siguen abiertos en el artifact porque no se enviaron a Claude. Los comentarios enviados a Claude (v8-v15) tienen respuesta en su hilo.
+
+## Decisiones tomadas
+- «SAT» = **SaaS**: estructura estándar de aplicación SaaS.
+- Tema solo claro u oscuro; la primera vez usa la preferencia del sistema.
+- Comunicados en el centro de notificaciones.
+- El perfil de Amanda es una página aparte (Mi perfil).
+- «Restaurar datos de ejemplo» vive solo en Mi perfil.
+- La caja de Inicio es buscador y entrada al asistente; la conversación vive en la página Asistente.
+- El asistente puede llevar a la sección o ficha adecuada.
+- Alumnos separado en **listado general** + **ficha con URL propia** (v14).
+- La skill «impeccable» no está disponible en la cuenta; el rediseño v12 se hizo con la skill de diseño de interfaces disponible.
+- El código se trabaja en GitHub, en el repositorio **cucut**, separado en HTML, CSS y JS.
+
+## Decisiones pendientes / próximos pasos
+1. Feedback de v14-v15.
+2. Aplicar el mismo patrón listado → página propia a otras secciones si hace falta (clases, reuniones, docentes).
+3. **IA con datos reales**: decidir si se permite enviar información de menores al asistente y en qué condiciones. Fuera de claude.ai habría que conectarlo a una API desde un servidor propio.
+4. Posibles mejoras: acciones del asistente con confirmación, más filtros (tutor, NEE concreta), exportar listados, CRUD de docentes y documentos, comunicados editables, mensajes directos.
+5. **Chat del claustro, alarmas y notificaciones reales**: versión compartida con servidor y push al móvil.
+6. **Protección de datos** (RGPD/LOPDGDD): alojamiento y permisos por rol. El repositorio **cucut es público**: valorar hacerlo privado y no subir nunca datos reales.
+7. Versión compartida para el equipo con usuarios, inicio de sesión y permisos por rol.
+
+## Registro de cambios
+- **08/11/2026** — Definición del objetivo y del alcance. Prototipo v1 publicado con datos ficticios.
+- **08/11/2026** — Se acuerda que este documento se actualice automáticamente con cada mejora o aportación.
+- **08/11/2026** — v2: selector de tema claro / sistema / oscuro.
+- **09/11/2026** — v3: página de Inicio personalizada para Amanda y secciones del claustro.
+- **09/11/2026** — v4: chat interno por canales y botón «Pedir ayuda» con alarma.
+- **09/11/2026** — v5: primera iteración SaaS (menú lateral, notificaciones, chat flotante, tema de dos estados).
+- **09/11/2026** — v6: menú de cuenta, Mi perfil e Información del centro.
+- **09/11/2026** — v7 (12 comentarios): Inicio tipo chat de IA; tarjetas horizontales; «Nuevo alumno» arriba; añadir/editar/eliminar en varias secciones; asignar guardias; casillas visibles.
+- **09/11/2026** — v8: Inicio con menos estrés visual.
+- **09/11/2026** — v9: «Tu día» en pestañas.
+- **09/11/2026** — v10: chat de IA real sobre la información del centro.
+- **09/11/2026** — v11: «Tu día» en una sola tarjeta flotante.
+- **09/11/2026** — v12: rediseño visual «lino y eucalipto».
+- **09/11/2026** — v13: página Asistente con sesiones e historial; navegación por la app desde el asistente.
+- **09/11/2026** — v14: nueva arquitectura de Alumnos (listado con buscador y filtros + ficha en página propia con URL, submenú y gestión).
+- **09/11/2026** — v15 (comentario): tarjeta «Tu día» más cerca del bloque del chat en Inicio.
+- **27/11/2026** — Código de la v15 subido a GitHub (mmartivillalba/cucut), separado en index.html, css/styles.css y js/ (datos, estado, vistas, app), con README y este documento en docs/.

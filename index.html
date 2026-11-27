@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concodo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="shell" id="shell">
+  <div class="side" id="side">
+    <div class="side-top"><a class="logo" href="#inicio" title="Concodo"><span class="logo-mark">C</span><span class="lbl">Concodo</span></a></div>
+    <nav class="sidenav" id="nav" aria-label="Secciones"></nav>
+    <div class="side-foot"><button class="collapse" id="collapseBtn" aria-label="Contraer menú"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/><path d="M20 5v14"/></svg><span class="lbl">Contraer menú</span></button></div>
+  </div>
+  <div class="maincol">
+  <header class="topbar">
+    <button class="iconbtn hamb" id="hambBtn" aria-label="Abrir menú"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="crumb" id="crumb"></div>
+    <div class="top-r">
+      <span class="demo">Datos ficticios</span>
+      <button class="help-btn" id="helpBtn" title="Avisa con una alarma a todo el claustro"><span class="hb-l">Pedir ayuda</span><span class="hb-s">Ayuda</span></button>
+      <button class="iconbtn" id="bellBtn" aria-label="Notificaciones y comunicados" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellBadge" hidden></span></button>
+      <button class="iconbtn" id="themeBtn" aria-label="Cambiar a modo oscuro"></button>
+      <button class="me" id="meBtn" title="Tu cuenta" aria-label="Tu cuenta" aria-expanded="false">A</button>
+    </div>
+  </header>
+
+  <div class="pageView" id="pageView"><div class="wrap" id="page"></div></div>
+
+  </div>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="notif" id="notif" hidden role="dialog" aria-label="Notificaciones"></div>
+<div class="menu" id="meMenu" hidden role="menu" aria-label="Tu cuenta"></div>
+<section class="chatpanel" id="chatPanel" hidden aria-label="Chat del centro"></section>
+<button class="fab" id="fab" aria-label="Abrir chat" aria-expanded="false"></button>
+<div class="toast" id="toast" hidden></div>
+<div class="alarm" id="alarm" hidden role="alert"></div>
+<div class="modal" id="edModal" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle"><form class="modal-box form ed" id="edForm"></form></div>
+<div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <form class="modal-box form" id="helpForm">
+    <h2 id="helpTitle">Pedir ayuda urgente</h2>
+    <p class="due" style="margin:0">Suena una alarma a todo el claustro y la alerta queda en el canal Ayuda urgente.</p>
+    <div class="opts" id="helpOpts" role="radiogroup" aria-label="Qué pasa"></div>
+    <div class="row-a">
+      <label>Dónde estás<input id="h-l" list="lugares" required placeholder="Aula 12, patio…"></label>
+      <label>Alumno implicado (opcional)<select id="h-a"></select></label>
+    </div>
+    <datalist id="lugares"></datalist>
+    <label>Detalle (opcional)<textarea id="h-d" style="min-height:60px" placeholder="Ej.: se ha ido por la puerta del patio hace 2 minutos"></textarea></label>
+    <div class="acts"><button type="button" class="btn" id="helpCancel">Cancelar</button><button class="btn help-btn">Enviar alerta</button></div>
+  </form>
+</div>
+
+<script src="js/datos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/vistas.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
