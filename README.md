@@ -6,24 +6,32 @@ Gestor interno para centros educativos (escuelas e institutos), AFA, servicios s
 
 ## Cómo abrirlo
 
-No necesita instalación ni servidor: abre `index.html` en el navegador.
-
-Si prefieres servirlo en local:
+Ahora todo pasa por un Worker de Cloudflare (web comercial, acceso, administración y la app). En local:
 
 ```bash
-python3 -m http.server 8000
-# y abre http://localhost:8000
+npm install
+npm run dev      # http://localhost:8787, con una base D1 local
 ```
+
+La primera vez, `/login` pide crear la cuenta de administrador.
 
 ## Estructura
 
 ```
-index.html                 Estructura de la app (menú, barra superior, modales)
-css/styles.css             Sistema de diseño de Cucut: proporciones estilo Claude, crema y salvia (claro y oscuro)
-js/datos.js                Utilidades y datos de ejemplo (alumnos, centro, chat, protocolos, iconos)
-js/estado.js               Almacenamiento, búsqueda y páginas de Alumnos (listado y ficha)
-js/vistas.js               Inicio (con el asistente de IA integrado), editor común y secciones del centro
-js/app.js                  Chat, ayuda urgente, perfil, centro, navegación, eventos y arranque
+worker/index.js            Entrada: decide quién ve qué (/app y /admin exigen sesión)
+worker/api.js              API: acceso, demos y administración (centros, usuarios)
+worker/auth.js             Contraseñas (PBKDF2) y sesiones con cookie
+worker/db.js               Esquema de D1 (se crea solo) y límite de intentos
+public/index.html          Web comercial: qué hace, precio, pedir demo
+public/login.html          Acceso con usuario y contraseña (y alta del primer administrador)
+public/admin/              Panel de administración: demos, centros y usuarios
+public/css/site.css        Estilos de la web, el acceso y el panel
+public/app/index.html      Estructura de la app (menú, barra superior, modales)
+public/app/css/styles.css             Sistema de diseño de Cucut: proporciones estilo Claude, crema y salvia (claro y oscuro)
+public/app/js/datos.js                Utilidades y datos de ejemplo (alumnos, centro, chat, protocolos, iconos)
+public/app/js/estado.js               Almacenamiento, búsqueda y páginas de Alumnos (listado y ficha)
+public/app/js/vistas.js               Inicio (con el asistente de IA integrado), editor común y secciones del centro
+public/app/js/app.js                  Chat, ayuda urgente, perfil, centro, navegación, eventos y arranque
 docs/contexto-proyecto.md  Objetivo, decisiones, próximos pasos y registro de cambios
 ```
 
@@ -40,17 +48,25 @@ Ya no es una página aparte: la caja de Inicio hace de buscador y, si hay asiste
 
 El asistente usa la capacidad de los artifacts de claude.ai (`window.claude`). **Fuera de claude.ai no está disponible**: la caja de Inicio pasa a funcionar como buscador de alumnos. Para usarlo fuera habría que conectarlo a una API (por ejemplo la de Anthropic) desde un servidor propio.
 
-## Despliegue de pruebas (staging)
+## Acceso, administración y web comercial
 
-En línea en **https://cucut.martivillalba.com**, sin usuario ni contraseña por ahora (solo se comparte el enlace directamente con quien lo prueba), con la cabecera `X-Robots-Tag: noindex, nofollow` para que no aparezca en buscadores. Coste: la capa gratuita de Cloudflare Workers.
+- **Web comercial** (`/`): qué hace Cucut, precio y formulario de pedir demo. El precio está como «A consultar» en `public/index.html` hasta que se fije.
+- **Acceso** (`/login`): usuario y contraseña. Contraseñas con PBKDF2 (100.000 iteraciones, el máximo de Workers), sesión de 14 días en cookie `HttpOnly`, y límite de intentos por usuario y por IP.
+- **Primer administrador**: mientras no exista ningún usuario, `/login` ofrece crear la cuenta de administrador. **Hay que hacerlo nada más desplegar**, porque cualquiera que abra la página antes podría crearla.
+- **Administración** (`/admin`, solo rol administrador): solicitudes de demo, centros y usuarios (alta, edición, desactivar, restablecer contraseña, eliminar).
+- **Roles**: `admin` (toda la plataforma) y `centro` (pertenece a un centro). Hoy los usuarios de centro entran a `/app/`; los permisos por rol dentro de la app todavía no existen.
+- **La app** (`/app/`) exige sesión. Sigue siendo el prototipo con datos ficticios en el navegador.
 
-El proyecto está conectado por Git en el panel de Cloudflare (Workers Builds): cada `git push` a `main` reconstruye y publica solo, sin necesidad de ejecutar `wrangler deploy` a mano — mismo patrón que otros proyectos del usuario (p. ej. MiCasaCalma).
+## Despliegue (staging)
 
-- `worker/staging-auth.js` sirve los archivos estáticos y añade `noindex`/`no-store`; ya no pide usuario y contraseña.
-- `wrangler.jsonc` incluye `"run_worker_first": true`: así el Worker se ejecuta en *toda* petición (necesario para que las cabeceras se apliquen siempre) — sin esto, Cloudflare serviría los archivos estáticos directamente desde el borde, sin pasar por el código.
-- El dominio `cucut.martivillalba.com` está conectado como **Dominio personalizado** del Worker en el panel (Cloudflare gestiona el DNS y el certificado TLS solo); no se declara como `route` en `wrangler.jsonc`.
+En línea en **https://cucut.martivillalba.com**, con `X-Robots-Tag: noindex, nofollow`. Coste: capa gratuita de Cloudflare Workers y D1.
 
-Si más adelante se quiere volver a proteger con usuario y contraseña (o con Cloudflare Access), es cuestión de reactivar el Basic Auth en `worker/staging-auth.js`.
+El proyecto está conectado por Git en el panel de Cloudflare (Workers Builds): cada `git push` a `main` reconstruye y publica solo, sin ejecutar `wrangler deploy` a mano (mismo patrón que MiCasaCalma).
+
+- `worker/index.js` se ejecuta en toda petición (`"run_worker_first": true` en `wrangler.jsonc`) para aplicar sesión y cabeceras. Los archivos estáticos salen de `public/`.
+- **Base de datos**: D1 `cucut` (zona de Europa occidental), enlazada como `DB`. Las tablas se crean solas en la primera petición; no hay migraciones que ejecutar.
+- El dominio `cucut.martivillalba.com` está conectado como **Dominio personalizado** del Worker en el panel; no se declara como `route`.
+- Cuando la web comercial deba salir en buscadores, hay que quitar `noindex` de `worker/index.js` solo para las páginas públicas.
 
 ## Protección de datos
 

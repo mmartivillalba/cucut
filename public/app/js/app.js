@@ -297,12 +297,14 @@ function renderMe(){
    <a class="mi" role="menuitem" href="#perfil">${svg("perfil")}Mi perfil</a>
    <a class="mi" role="menuitem" href="#centro">${svg("centro")}Información del centro</a>
    <a class="mi" role="menuitem" href="#tareas">${svg("tareas")}Mis tareas</a>
-   <hr><button class="mi" role="menuitem" data-me="theme">${svg(document.documentElement.getAttribute("data-theme")==="dark"?"sun":"moon")}${document.documentElement.getAttribute("data-theme")==="dark"?"Modo claro":"Modo oscuro"}</button>`;
+   <hr><button class="mi" role="menuitem" data-me="theme">${svg(document.documentElement.getAttribute("data-theme")==="dark"?"sun":"moon")}${document.documentElement.getAttribute("data-theme")==="dark"?"Modo claro":"Modo oscuro"}</button>
+   ${ui.esAdmin?`<a class="mi" role="menuitem" href="/admin">${svg("centro")}Administración</a>`:""}
+   <button class="mi" role="menuitem" data-me="logout">${svg("perfil")}Cerrar sesión</button>`;
   el.hidden=false;
 }
 const closeMe=()=>{if(ui.meOpen){ui.meOpen=false;renderMe()}};
 $("#meBtn").addEventListener("click",e=>{e.stopPropagation();closeNotif();ui.meOpen=!ui.meOpen;renderMe()});
-$("#meMenu").addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-me]");if(b){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);renderMe();if(cur==="perfil")rp();return}if(e.target.closest("a"))closeMe()});
+$("#meMenu").addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-me]");if(b&&b.dataset.me==="logout"){fetch("/api/logout",{method:"POST"}).finally(()=>{location.href="/login"});return}if(b){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark",true);renderMe();if(cur==="perfil")rp();return}if(e.target.closest("a"))closeMe()});
 document.addEventListener("click",()=>closeMe());
 
 $("#alarm").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b)act(b)});
@@ -352,3 +354,5 @@ setTheme(savedTheme,false);
 /* ---------- arranque ---------- */
 sel=window.innerWidth>760?"a2":null;
 route();renderChatPanel();updateBadges();
+
+fetch("/api/yo").then(r=>r.json()).then(j=>{if(j.usuario&&j.usuario.rol==="admin")ui.esAdmin=true}).catch(()=>{});
