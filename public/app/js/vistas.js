@@ -67,7 +67,7 @@ const stuLinks=(t,skip)=>{const n=norm(t);const L=data.filter(s=>("stu:"+s.id)!=
   return L.length?`<div class="chips">${L.map(s=>`<button class="chip" data-act="stu" data-id="${s.id}">Ficha de ${esc(s.nombre)}</button>`).join("")}</div>`:""};
 const curSession=()=>ui.sessions.find(x=>x.id===ui.curS);
 function newSession(){const x={id:"s"+Date.now(),title:"Nueva conversación",turns:[],ts:Date.now()};ui.sessions.unshift(x);ui.curS=x.id;return x}
-function saveAI(){try{localStorage.setItem("concodo-ai",JSON.stringify(ui.sessions.slice(0,20).map(x=>({...x,turns:x.turns.filter(t=>!t.pending)}))))}catch(e){}}
+function saveAI(){try{localStorage.setItem(AIKEY,JSON.stringify(ui.sessions.slice(0,20).map(x=>({...x,turns:x.turns.filter(t=>!t.pending)}))))}catch(e){}}
 function turnsHTML(x){
   return x.turns.map((t,i)=>{
     if(t.role==="user")return `<div class="bub u">${esc(t.content)}</div>`;

@@ -1,3 +1,9 @@
+/* ---------- sesión (la inyecta el Worker en /app/) ---------- */
+// Nombre de quien ha entrado y centro con el que trabaja. Los datos locales se separan por centro y usuario.
+const SES=window.CUCUT_SESION||null;
+const YO=(SES&&SES.usuario&&SES.usuario.nombre)||"Amanda";
+const CTX=SES?`-c${SES.centro.id}-u${SES.usuario.id}`:"";
+
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const norm=s=>(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -144,11 +150,11 @@ function sampleCentro(){
     {id:"e7",d:wd(22),t:"Festival de Navidad (con la AFA)",tipo:"Centro"}
    ],
    tareas:[
-    {id:"k1",t:"Enviar el orden del día del claustro",w:"Amanda",d:wd(1),done:false},
+    {id:"k1",t:"Enviar el orden del día del claustro",w:YO,d:wd(1),done:false},
     {id:"k2",t:"Preparar el informe de absentismo de octubre para SSB",w:"Jordi Camps",d:wd(0),done:false},
     {id:"k3",t:"Actualizar la lista de personas autorizadas a recoger a Aina",w:"Dirección",d:wd(1),done:false},
-    {id:"k4",t:"Pedir a la AFA la lista de inscritos en extraescolares",w:"Amanda",d:wd(-1),done:false},
-    {id:"k5",t:"Revisar el PI de Laia Puig antes de la CAD de febrero",w:"Amanda",d:wd(40),done:false},
+    {id:"k4",t:"Pedir a la AFA la lista de inscritos en extraescolares",w:YO,d:wd(-1),done:false},
+    {id:"k5",t:"Revisar el PI de Laia Puig antes de la CAD de febrero",w:YO,d:wd(40),done:false},
     {id:"k6",t:"Subir la PGA actualizada",w:"Dirección",d:wd(-4),done:true}
    ],
    ausencias:[

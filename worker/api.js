@@ -1,4 +1,4 @@
-import { asegurarEsquema, superaLimite, sumaIntento, olvidaIntentos } from "./db.js";
+import { asegurarEsquema, superaLimite, sumaIntento, olvidaIntentos, centroDeLaApp } from "./db.js";
 import {
   hashClave, compruebaClave, compruebaFalso, creaSesion, borraSesion, usuarioActual,
   cookie, cookieBorrada, segundosSesion,
@@ -73,7 +73,7 @@ export async function api(request, env, url) {
     // ---- Públicas ----
     if (metodo === "GET" && ruta === "/api/yo") {
       const u = await usuarioActual(db, request);
-      if (u) return json({ usuario: { nombre: u.nombre, usuario: u.usuario, rol: u.rol }, destino: destinoDe(u.rol) });
+      if (u) return json({ usuario: { nombre: u.nombre, usuario: u.usuario, rol: u.rol }, centro: await centroDeLaApp(db), destino: destinoDe(u.rol) });
       const hay = await db.prepare("SELECT 1 AS x FROM usuarios LIMIT 1").first();
       return json({ usuario: null, necesitaSetup: !hay });
     }
@@ -165,7 +165,7 @@ async function centros(db, metodo, id, request) {
   if (metodo === "GET" && !id) {
     const { results } = await db
       .prepare(
-        `SELECT c.id, c.nombre, c.localidad, c.notas, c.activo, c.creado,
+        `SELECT c.id, c.nombre, c.localidad, c.notas, c.activo, c.demo, c.creado,
                 (SELECT COUNT(*) FROM usuarios u WHERE u.centro_id = c.id) AS n_usuarios
          FROM centros c ORDER BY c.nombre COLLATE NOCASE`
       )
@@ -192,6 +192,8 @@ async function centros(db, metodo, id, request) {
     return json({ ok: true });
   }
   if (metodo === "DELETE" && id) {
+    const c = await db.prepare("SELECT demo FROM centros WHERE id = ?").bind(id).first();
+    if (c && c.demo) return fallo("El centro demo no se puede eliminar. Es el que usa la app con datos de ejemplo.", 409);
     const n = await db.prepare("SELECT COUNT(*) AS n FROM usuarios WHERE centro_id = ?").bind(id).first();
     if (n.n) return fallo("Este centro tiene usuarios. Elimínalos o muévelos a otro centro antes de borrarlo.", 409);
     await db.prepare("DELETE FROM centros WHERE id = ?").bind(id).run();
