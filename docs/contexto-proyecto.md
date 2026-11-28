@@ -2,7 +2,7 @@
 
 _Antes se llamaba Concodo._
 
-_Última actualización: 28 de noviembre de 2026_
+_Última actualización: 28 de noviembre de 2026 (noche)_
 
 ## Norma de trabajo
 **Cada vez que se haga una mejora, cambio o aportación al proyecto, Claude debe actualizar este documento automáticamente**, sin esperar a que se lo pidan: estado actual, decisiones tomadas, próximos pasos y una entrada en el registro de cambios al final.
@@ -32,7 +32,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 
 ## Código (repositorio GitHub)
 - Repositorio: **mmartivillalba/cucut** (rama `main`).
-- Separado en `index.html`, `css/styles.css` y `js/` (`datos.js`, `estado.js`, `vistas.js`, `app.js`), sin compilación. Se abre directamente `index.html`.
+- El prototipo vive en `public/app/` (`index.html`, `css/styles.css` y `js/`), sin compilación. Todo se sirve desde un Worker de Cloudflare con D1: web comercial en `/`, acceso en `/login`, administración en `/admin` y la app en `/app/` (ver README).
 - Fuera de claude.ai el asistente IA no funciona (depende de `window.claude`); la caja de Inicio pasa a ser solo buscador.
 
 ## Identidad visual (desde v16): sistema de diseño de Cucut
@@ -71,6 +71,7 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 ## Decisiones tomadas
 - **Fase de pruebas con Amanda**: desplegar el prototipo (datos ficticios) en `cucut.martivillalba.com`, al mínimo coste (capa gratuita). Solo para que Amanda lo pruebe y dé feedback; no es la versión compartida con datos reales.
 - El Worker se despliega como proyecto **Workers Builds** conectado directamente al repo de GitHub (mismo patrón que `micasacalma-staging`): cada `git push` a `main` reconstruye y publica solo. El dominio se gestiona como **Dominio personalizado** de Cloudflare Workers (no como «ruta»), porque así Cloudflare crea él solo el registro DNS y el certificado; una ruta sola no basta. Se usa `"run_worker_first": true` en la config de assets para que el Worker se ejecute en *toda* petición.
+- **Usuario y contraseña propios + administración (28/11/2026, noche)**: se sustituye la idea de Basic Auth y de Cloudflare Access por un acceso propio dentro del Worker, con base D1 `cucut` (UE). Motivo: Access gratis llega a 50 usuarios y Fedac tiene 24 colegios. Roles sencillos: `admin` y `centro`. Hay web comercial muy simple (qué hace, precio, pedir demo) y un panel de administración de demos, centros y usuarios. El primer administrador se crea desde `/login` al abrirlo por primera vez.
 - **Se probó primero con usuario y contraseña (Basic Auth)**, pero el secreto quedó solo como variable de *build* y no como secreto de *runtime*, así que nunca dejaba entrar a nadie (`env.STAGING_PASSWORD` llegaba vacío al código). Al detectarlo (28/11/2026), se decide **quitar el usuario/contraseña de momento** y dejar el staging solo con la cabecera `X-Robots-Tag: noindex, nofollow` (no indexable en buscadores), confiando en que el enlace no se comparte públicamente. Si hace falta, se puede volver a proteger con Basic Auth (esta vez como secreto de runtime) o con Cloudflare Access.
 - El proyecto pasa a llamarse **Cucut** (27/11/2026).
 - Se adopta el sistema de diseño de Claude (proporciones y componentes) con colores crema y salvia propios.
@@ -93,18 +94,21 @@ Crear un gestor centralizado donde se reúna toda la información importante de 
 4. Posibles mejoras: acciones del asistente con confirmación, más filtros (tutor, NEE concreta), exportar listados, CRUD de docentes y documentos, comunicados editables, mensajes directos.
 5. **Chat del claustro, alarmas y notificaciones reales**: versión compartida con servidor y push al móvil.
 6. **Protección de datos** (RGPD/LOPDGDD): alojamiento y permisos por rol. El repositorio **cucut es público**: valorar hacerlo privado y no subir nunca datos reales.
-7. Versión compartida para el equipo con usuarios, inicio de sesión y permisos por rol.
+7. ~~Usuarios e inicio de sesión~~ — hecho en versión básica (28/11/2026). Falta: que cada centro solo vea sus datos (`centro_id` en las tablas de la app), permisos por rol y guardar los datos de la app en D1 en vez de en el navegador.
+8. Fijar el precio por colegio (Fedac, 24 colegios) y ponerlo en la web comercial.
+9. Avisar por email cuando llegue una solicitud de demo (hoy solo aparece en `/admin`).
 
 ## Stack recomendado (cuando se pase de pruebas a real)
 Todo sobre la cuenta de Cloudflare que ya usa el usuario para sus otros proyectos (mismo panel, sin aprender herramientas nuevas):
 
 - **Fase actual (prueba con Amanda)**: estático + Basic Auth sobre Cloudflare Workers. Sin servidor, sin base de datos, coste 0. Vale mientras los datos sean ficticios y solo entre Amanda.
 - **Fase 2 (uso compartido del claustro, datos reales de alumnado)**:
-  - **Login real por persona**: sustituir el usuario/contraseña único por **Cloudflare Access** (Zero Trust) — login por email con código, hasta 50 usuarios gratis, y queda registrado quién entra y cuándo (útil para el requisito de trazabilidad del RGPD/LOPDGDD).
+  - **Login por persona**: hecho con acceso propio en el Worker (no Cloudflare Access, que gratis llega a 50 usuarios). Falta registrar quién entra y cuándo para la trazabilidad del RGPD/LOPDGDD.
   - **Base de datos**: **Cloudflare D1** (SQLite gestionado), con `primary_location_hint` en Europa (`weur`/`eeur`) para que los datos no salgan de la UE. Sigue siendo Worker + API, sin servidor que mantener.
   - **Documentos adjuntos**: **Cloudflare R2** (como ya usa en otros proyectos) en vez de guardarlos en el propio repositorio.
   - **Backend**: el mismo Worker, ahora con una pequeña API en vez de servir solo estáticos; es la evolución natural de lo desplegado en la fase de pruebas.
   - **Antes de subir un solo dato real**: son datos de menores con categorías especiales (salud, servicios sociales, NEE) — conviene una evaluación de impacto (DPIA) y decidir permisos por rol (quién ve qué) antes de activar esta fase, no después.
+
 
 ## Registro de cambios
 - **08/11/2026** — Definición del objetivo y del alcance. Prototipo v1 publicado con datos ficticios.
@@ -130,3 +134,4 @@ Todo sobre la cuenta de Cloudflare que ya usa el usuario para sus otros proyecto
 - **28/11/2026** — El Basic Auth no funcionaba (el secreto solo se había guardado como variable de build, no de runtime). Se quita el usuario/contraseña de momento y se deja el staging solo con `X-Robots-Tag: noindex, nofollow`.
 - **28/11/2026** — Se quita la página Asistente: era redundante con Inicio (que ya tenía la caja de preguntar/buscar) y, fuera de claude.ai, solo mostraba el aviso de que no estaba disponible. La conversación con el asistente se muestra ahora directamente en Inicio, con un enlace para empezar una pregunta nueva.
 - **28/11/2026** — Tema claro por defecto (ya no sigue la preferencia del sistema) y se recupera un degradado suave en la zona superior de la app, como en el diseño original, adaptado a la paleta crema y salvia (y a una versión más tenue en oscuro).
+- **28/11/2026 (noche)** — Acceso con usuario y contraseña propio (sesiones en cookie, límite de intentos), base D1 `cucut` en la UE, web comercial sencilla (qué hace, precio «A consultar», pedir demo) y panel `/admin` para demos, centros y usuarios. La app pasa a `/app/` y exige sesión. Pendiente: crear el primer administrador en `/login` tras desplegar, fijar el precio y decidir permisos por rol dentro de la app.

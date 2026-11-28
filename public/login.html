@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar · Cucut</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%234A7560' fill-rule='evenodd' d='M30.6 10.2C29.6 9.2 28.6 8.5 27.6 8.1C27 5.6 24.9 4.3 22.6 4.6C20.2 4.9 18.6 6.8 18.4 9.1C15.4 11.2 12.6 14 10.8 17.4L1.5 24.8C0.6 25.6 1.5 27 2.5 26.6L12.4 21.6C15.4 22.6 19.4 22 22.2 19.6C25.4 16.9 26.9 13.6 27.3 10.9C28.5 10.7 29.6 10.6 30.6 10.2ZM23.6 6.75a.85 .85 0 1 0 .01 0ZM21.2 11C17.8 13.2 15 16 13.4 18.9C17 17 19.8 14.4 21.2 11Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div class="centrado">
+  <div class="caja">
+    <a class="brand" href="/" aria-label="Cucut, inicio">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M30.6 10.2C29.6 9.2 28.6 8.5 27.6 8.1C27 5.6 24.9 4.3 22.6 4.6C20.2 4.9 18.6 6.8 18.4 9.1C15.4 11.2 12.6 14 10.8 17.4L1.5 24.8C0.6 25.6 1.5 27 2.5 26.6L12.4 21.6C15.4 22.6 19.4 22 22.2 19.6C25.4 16.9 26.9 13.6 27.3 10.9C28.5 10.7 29.6 10.6 30.6 10.2ZM23.6 6.75a.85 .85 0 1 0 .01 0ZM21.2 11C17.8 13.2 15 16 13.4 18.9C17 17 19.8 14.4 21.2 11Z"/></svg>
+      Cucut
+    </a>
+
+    <form class="form" id="loginForm" hidden>
+      <div><h1>Entrar</h1></div>
+      <label>Usuario<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="msg err" id="err1" role="alert" hidden></div>
+      <button class="btn pri lg" id="btn1">Entrar</button>
+      <a class="volver" href="/">Volver a la web</a>
+    </form>
+
+    <form class="form" id="setupForm" hidden>
+      <div>
+        <h1>Crea la cuenta de administrador</h1>
+        <p class="lead">Es la primera vez que se abre Cucut. Con esta cuenta podrás crear centros y usuarios.</p>
+      </div>
+      <label>Tu nombre<input name="nombre" autocomplete="name" required maxlength="100"></label>
+      <label>Usuario<small>Letras sin tilde, números, punto o guion</small><input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Contraseña<small>Al menos 10 caracteres</small><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+      <div class="msg err" id="err2" role="alert" hidden></div>
+      <button class="btn pri lg" id="btn2">Crear cuenta y entrar</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search).get("next")||"";
+const nextOk=/^\/(?![\/\\])/.test(q)&&!q.startsWith("/api/")?q:null;
+
+async function enviar(url,datos,errEl,btn){
+  errEl.hidden=true;btn.disabled=true;
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){errEl.textContent=j.error||"No hemos podido entrar. Inténtalo de nuevo.";errEl.hidden=false;btn.disabled=false;return}
+    // Un administrador va siempre a su panel; el resto vuelve a donde iba, si era la app.
+    const destino=j.destino==="/admin"?"/admin":(nextOk&&nextOk.startsWith("/app")?nextOk:j.destino);
+    location.href=destino;
+  }catch{errEl.textContent="No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.";errEl.hidden=false;btn.disabled=false}
+}
+$("#loginForm").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));enviar("/api/login",d,$("#err1"),$("#btn1"))});
+$("#setupForm").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));enviar("/api/setup",d,$("#err2"),$("#btn2"))});
+
+fetch("/api/yo").then(r=>r.json()).then(j=>{
+  if(j.usuario){location.href=j.destino;return}
+  (j.necesitaSetup?$("#setupForm"):$("#loginForm")).hidden=false;
+}).catch(()=>{$("#loginForm").hidden=false});
+</script>
+</body>
+</html>
