@@ -58,11 +58,11 @@ function vistaDemos() {
 /* ---------- Centros ---------- */
 function vistaCentros() {
   const filas = estado.centros.map((c) => `<tr>
-    <td><b>${esc(c.nombre)}</b><div class="sub">${esc(c.localidad)}</div></td>
+    <td><b>${esc(c.nombre)}</b> ${c.demo ? '<span class="etq">Demo</span>' : ""}<div class="sub">${esc(c.localidad)}</div></td>
     <td><div class="largo">${esc(c.notas)}</div></td>
     <td>${c.n_usuarios}</td>
     <td><span class="etq ${c.activo ? "ok" : "off"}">${c.activo ? "Activo" : "Desactivado"}</span></td>
-    <td class="acc"><button class="btn sm" data-edita-centro="${c.id}">Editar</button> <button class="btn sm danger" data-borra-centro="${c.id}">Eliminar</button></td></tr>`);
+    <td class="acc"><button class="btn sm" data-edita-centro="${c.id}">Editar</button> ${c.demo ? "" : `<button class="btn sm danger" data-borra-centro="${c.id}">Eliminar</button>`}</td></tr>`);
   $("#panel").innerHTML = `<div class="cab"><h2>Centros</h2><button class="btn pri" data-nuevo-centro>Nuevo centro</button></div>` +
     tabla(["Centro", "Notas", "Usuarios", "Estado", ""], filas, "Aún no hay centros. Crea el primero con «Nuevo centro».");
 }

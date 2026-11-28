@@ -1,6 +1,6 @@
 /* ---------- almacenamiento ---------- */
-const KEY="concodo-demo-v1",CKEY="concodo-centro-v1",PKEY="concodo-perfil";
-const PDEF={nombre:"Amanda",cargo:"Gestión del centro",email:"amanda@centro.example",ext:"Ext. 104",lugar:"Despacho de coordinación · planta baja",atencion:"Martes y jueves, 9:00–10:00",grupos:["g5","g7"],comisiones:["CAD","Comisión de convivencia"],prefs:{sonido:true,chat:true,tareas:true,resumen:false}};
+const KEY="concodo-demo-v1"+CTX,CKEY="concodo-centro-v1"+CTX,PKEY="concodo-perfil"+CTX,AIKEY="concodo-ai"+CTX;
+const PDEF={nombre:YO,cargo:"Gestión del centro",email:norm(YO).replace(/[^a-z ]/g,"").trim().split(/\s+/).join(".")+"@centro.example",ext:"Ext. 104",lugar:"Despacho de coordinación · planta baja",atencion:"Martes y jueves, 9:00–10:00",grupos:["g5","g7"],comisiones:["CAD","Comisión de convivencia"],prefs:{sonido:true,chat:true,tareas:true,resumen:false}};
 const COMISIONES=["Equipo directivo","CAD","Comisión de convivencia","Consejo escolar","Comisión de salidas","Comisión TIC"];
 let data=load(), C=loadC(), prof=loadP();
 if(!C.chat){C.chat=sampleChat();saveC()}
@@ -11,12 +11,12 @@ if(!C.turnos){C.turnos={};saveC()}
 C.centro.contactos.forEach((c,i)=>{if(!c.id)c.id="c"+i});
 let sel=null, query="", tagF=null, areaF=null, editing=null, adding=false;
 let ui={al:{q:"",clase:"",etapa:"",edad:"",tag:"",alert:false,sort:"nombre"},stu:null,stuTab:"resumen",sessions:[],curS:null,ai:[],aiBusy:false,aiCtl:null,dayTab:"semana",delArm:null,perfEdit:false,centroEdit:null,resetArm:false,meOpen:false,chan:"general",chatOpen:false,chatMax:false,notifOpen:false,notifTab:"n",clase:null,reuTab:"prox",reuTipo:"",reuNew:false,actaEdit:null,guardDay:null,tareaTab:"pend",docEdit:null,profEdit:false,claustroQ:""};
-try{ui.sessions=JSON.parse(localStorage.getItem("concodo-ai")||"[]");ui.curS=ui.sessions[0]&&ui.sessions[0].id||null}catch(e){}
+try{ui.sessions=JSON.parse(localStorage.getItem(AIKEY)||"[]");ui.curS=ui.sessions[0]&&ui.sessions[0].id||null}catch(e){}
 function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return structuredClone(SAMPLE)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 function loadC(){try{const s=localStorage.getItem(CKEY);if(s)return JSON.parse(s)}catch(e){}return sampleCentro()}
 function saveC(){try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}}
-function loadP(){let s=null;try{s=JSON.parse(localStorage.getItem(PKEY)||"null")}catch(e){}s=s||{};return {...PDEF,...s,prefs:{...PDEF.prefs,...(s.prefs||{})}}}
+function loadP(){let s=null;try{s=JSON.parse(localStorage.getItem(PKEY)||"null")}catch(e){}s=s||{};return {...PDEF,...s,...(SES?{nombre:YO}:{}),prefs:{...PDEF.prefs,...(s.prefs||{})}}}
 function saveP(){try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e){}}
 
 /* ---------- búsqueda de alumnos ---------- */

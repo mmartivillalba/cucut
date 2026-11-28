@@ -43,15 +43,42 @@ const ESQUEMA = [
   )`,
 ];
 
+// Centro de demostración: existe siempre y es donde trabaja la app mientras los datos de la app sigan siendo de ejemplo.
+// El nombre coincide con el del centro de los datos de ejemplo de public/app/js/datos.js.
+const CENTRO_DEMO = {
+  nombre: "Institut Escola Can Cucut",
+  localidad: "Sabadell",
+  notas: "Centro de demostración con datos ficticios. No se puede eliminar.",
+};
+
 let listo = null;
 export function asegurarEsquema(db) {
   if (!listo) {
-    listo = db.batch(ESQUEMA.map((s) => db.prepare(s))).catch((e) => {
+    listo = (async () => {
+      await db.batch(ESQUEMA.map((s) => db.prepare(s)));
+      // Columna añadida después de la primera versión; falla sin problema si ya existe.
+      try {
+        await db.prepare("ALTER TABLE centros ADD COLUMN demo INTEGER NOT NULL DEFAULT 0").run();
+      } catch {}
+      await db
+        .prepare(
+          `INSERT INTO centros (nombre, localidad, notas, demo)
+           SELECT ?1, ?2, ?3, 1 WHERE NOT EXISTS (SELECT 1 FROM centros WHERE demo = 1)`
+        )
+        .bind(CENTRO_DEMO.nombre, CENTRO_DEMO.localidad, CENTRO_DEMO.notas)
+        .run();
+    })().catch((e) => {
       listo = null;
       throw e;
     });
   }
   return listo;
+}
+
+// Centro con el que trabaja la app. Por ahora todo el mundo entra en el centro demo.
+// Cuando los datos de la app pasen a D1, aquí se devolverá el centro del propio usuario.
+export async function centroDeLaApp(db) {
+  return await db.prepare("SELECT id, nombre, demo FROM centros WHERE demo = 1 ORDER BY id LIMIT 1").first();
 }
 
 const ahora = () => Math.floor(Date.now() / 1000);

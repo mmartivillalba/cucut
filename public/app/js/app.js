@@ -132,7 +132,7 @@ function renderPerfil(){
   return `<div class="phead"><span class="av">${initials(p.nombre)}</span><div><p class="eyebrow">Mi perfil</p><h2>${esc(p.nombre)}</h2><p>${esc(p.cargo)} · ${esc(p.email)}</p></div></div>
   <div class="grid" style="margin-top:0">
    <section class="block"><h3>Datos personales${ed?"":`<button class="btn" data-act="perf-edit">Editar</button>`}</h3>
-    ${ed?`<form class="form" id="perfForm" style="border:0;padding:0;margin:0">${F.map(([k,l])=>`<label>${l}<input id="pp-${k}" value="${esc(p[k])}" ${k==="nombre"?"required":""}></label>`).join("")}
+    ${ed?`<form class="form" id="perfForm" style="border:0;padding:0;margin:0">${F.map(([k,l])=>`<label>${l}<input id="pp-${k}" value="${esc(p[k])}" ${k==="nombre"?(SES?"readonly required":"required"):""}></label>`).join("")}
       <div class="acts"><button type="button" class="btn" data-act="perf-cancel">Cancelar</button><button class="btn primary">Guardar</button></div></form>`
     :`<dl>${F.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(p[k]||"—")}</dd></div>`).join("")}</dl>`}
    </section>
@@ -287,7 +287,7 @@ $("#page").addEventListener("submit",e=>{
   if(f.id==="noteForm"){const st=data.find(x=>x.id===ui.stu);st.hist.push({d:$("#n-d").value,a:$("#n-a").value,w:$("#n-w").value.trim(),t:$("#n-t").value.trim(),r:$("#n-r").checked});adding=false;save();rp();toast("Nota añadida");return}
   if(f.id==="aiForm"){const q=$("#aiq").value.trim();if(q)askOrSearch(q);return}
   if(f.id==="tareaForm"){C.tareas.push({id:"k"+Date.now(),t:$("#k-t").value.trim(),w:$("#k-w").value.trim()||prof.nombre,d:$("#k-d").value||TODAY,done:false});ui.tareaTab="pend";saveC();rp();$("#k-t").focus();toast("Tarea añadida")}
-  if(f.id==="perfForm"){["nombre","cargo","email","ext","lugar","atencion"].forEach(k=>prof[k]=$("#pp-"+k).value.trim());prof.nombre=prof.nombre||"Amanda";saveP();ui.perfEdit=false;route();toast("Perfil guardado")}
+  if(f.id==="perfForm"){["nombre","cargo","email","ext","lugar","atencion"].forEach(k=>prof[k]=$("#pp-"+k).value.trim());prof.nombre=SES?YO:(prof.nombre||YO);saveP();ui.perfEdit=false;route();toast("Perfil guardado")}
   if(f.id==="centroForm"){const k=f.dataset.k;f.querySelectorAll("input[data-f]").forEach(i=>C.centro[k][i.dataset.f]=i.value.trim());saveC();ui.centroEdit=null;rp();toast("Información del centro guardada")}
 });
 function renderMe(){

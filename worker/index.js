@@ -4,6 +4,7 @@
 import { api } from "./api.js";
 import { asegurarEsquema } from "./db.js";
 import { usuarioActual } from "./auth.js";
+import { centroDeLaApp } from "./db.js";
 
 const redirige = (destino) => new Response(null, { status: 302, headers: { Location: destino, "Cache-Control": "no-store" } });
 
@@ -25,9 +26,14 @@ async function pagina(request, env, url) {
   const enApp = p === "/app" || p.startsWith("/app/");
   const enAdmin = p === "/admin" || p.startsWith("/admin/");
 
+  let sesion = null;
   if (enApp || enAdmin || p === "/login") {
     await asegurarEsquema(env.DB);
     const u = await usuarioActual(env.DB, request);
+    if (u && enApp) {
+      const centro = await centroDeLaApp(env.DB);
+      sesion = { usuario: { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol }, centro: { id: centro.id, nombre: centro.nombre, demo: !!centro.demo } };
+    }
     if (p === "/login") {
       if (u) return redirige(u.rol === "admin" ? "/admin" : "/app/");
     } else {
@@ -38,7 +44,16 @@ async function pagina(request, env, url) {
   }
 
   const res = await env.ASSETS.fetch(request);
-  const out = new Response(res.body, res);
+  const out = cabeceras(new Response(res.body, res));
+  if (sesion && (out.headers.get("Content-Type") || "").includes("text/html")) {
+    // La app lee quién ha entrado y con qué centro trabaja sin esperar a ninguna llamada.
+    const datos = JSON.stringify(sesion).replace(/</g, "\\u003c");
+    return new HTMLRewriter().on("head", { element: (e) => e.prepend(`<script>window.CUCUT_SESION=${datos};</script>`, { html: true }) }).transform(out);
+  }
+  return out;
+}
+
+function cabeceras(out) {
   out.headers.set("X-Robots-Tag", "noindex, nofollow"); // se quitará cuando la web comercial salga a buscadores
   out.headers.set("Cache-Control", "private, no-store");
   out.headers.set("X-Content-Type-Options", "nosniff");

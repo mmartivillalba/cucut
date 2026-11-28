@@ -55,7 +55,8 @@ El asistente usa la capacidad de los artifacts de claude.ai (`window.claude`). *
 - **Primer administrador**: mientras no exista ningún usuario, `/login` ofrece crear la cuenta de administrador. **Hay que hacerlo nada más desplegar**, porque cualquiera que abra la página antes podría crearla.
 - **Administración** (`/admin`, solo rol administrador): solicitudes de demo, centros y usuarios (alta, edición, desactivar, restablecer contraseña, eliminar).
 - **Roles**: `admin` (toda la plataforma) y `centro` (pertenece a un centro). Hoy los usuarios de centro entran a `/app/`; los permisos por rol dentro de la app todavía no existen.
-- **La app** (`/app/`) exige sesión. Sigue siendo el prototipo con datos ficticios en el navegador.
+- **La app** (`/app/`) exige sesión. Sigue siendo el prototipo con datos ficticios en el navegador, pero ya sabe quién ha entrado: el saludo y el nombre del perfil salen de la sesión, y los datos locales se guardan por centro y usuario.
+- **Centro demo**: existe siempre («Institut Escola Can Cucut», el mismo de los datos de ejemplo) y no se puede eliminar. Mientras los datos de la app no estén en D1, todos los usuarios entran en él. El Worker inyecta `window.CUCUT_SESION` en `/app/` (ver `worker/index.js`) y `centroDeLaApp()` en `worker/db.js` es el único sitio que habrá que cambiar para que cada usuario entre en su propio centro.
 
 ## Despliegue (staging)
 
