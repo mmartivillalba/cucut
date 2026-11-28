@@ -2,6 +2,18 @@
 const KEY="concodo-demo-v1"+CTX,CKEY="concodo-centro-v1"+CTX,PKEY="concodo-perfil"+CTX,AIKEY="concodo-ai"+CTX;
 const PDEF={nombre:YO,cargo:"Gestión del centro",email:norm(YO).replace(/[^a-z ]/g,"").trim().split(/\s+/).join(".")+"@centro.example",ext:"Ext. 104",lugar:"Despacho de coordinación · planta baja",atencion:"Martes y jueves, 9:00–10:00",grupos:["g5","g7"],comisiones:["CAD","Comisión de convivencia"],prefs:{sonido:true,chat:true,tareas:true,resumen:false}};
 const COMISIONES=["Equipo directivo","CAD","Comisión de convivencia","Consejo escolar","Comisión de salidas","Comisión TIC"];
+/* Con sesión, los datos viven en el servidor (alumnos y centro compartidos, perfil de cada persona).
+   Se envían tras una pausa breve para no mandar cada tecla. Sin sesión se guardan en el navegador. */
+const _pend={},_tim={};
+function empuja(clave,obj){_pend[clave]=obj;clearTimeout(_tim[clave]);_tim[clave]=setTimeout(()=>envia(clave),400)}
+async function envia(clave){
+  const obj=_pend[clave];if(obj===undefined)return;delete _pend[clave];
+  try{const r=await fetch("/api/app/"+clave,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});
+    if(r.status===401){toast("Tu sesión ha caducado. Vuelve a entrar para guardar.");return}
+    if(!r.ok)throw 0}
+  catch(e){toast("No se han podido guardar los cambios. Revisa tu conexión.")}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")Object.keys(_pend).forEach(k=>{clearTimeout(_tim[k]);envia(k)})});
 let data=load(), C=loadC(), prof=loadP();
 if(!C.chat){C.chat=sampleChat();saveC()}
 if(!C.notifs){C.notifs=sampleNotifs();saveC()}
@@ -12,12 +24,14 @@ C.centro.contactos.forEach((c,i)=>{if(!c.id)c.id="c"+i});
 let sel=null, query="", tagF=null, areaF=null, editing=null, adding=false;
 let ui={al:{q:"",clase:"",etapa:"",edad:"",tag:"",alert:false,sort:"nombre"},stu:null,stuTab:"resumen",sessions:[],curS:null,ai:[],aiBusy:false,aiCtl:null,dayTab:"semana",delArm:null,perfEdit:false,centroEdit:null,resetArm:false,meOpen:false,chan:"general",chatOpen:false,chatMax:false,notifOpen:false,notifTab:"n",clase:null,reuTab:"prox",reuTipo:"",reuNew:false,actaEdit:null,guardDay:null,tareaTab:"pend",docEdit:null,profEdit:false,claustroQ:""};
 try{ui.sessions=JSON.parse(localStorage.getItem(AIKEY)||"[]");ui.curS=ui.sessions[0]&&ui.sessions[0].id||null}catch(e){}
-function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return structuredClone(SAMPLE)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
-function loadC(){try{const s=localStorage.getItem(CKEY);if(s)return JSON.parse(s)}catch(e){}return sampleCentro()}
-function saveC(){try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}}
-function loadP(){let s=null;try{s=JSON.parse(localStorage.getItem(PKEY)||"null")}catch(e){}s=s||{};return {...PDEF,...s,...(SES?{nombre:YO}:{}),prefs:{...PDEF.prefs,...(s.prefs||{})}}}
-function saveP(){try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e){}}
+function load(){if(SES)return DAT.alumnos||structuredClone(SAMPLE);try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return structuredClone(SAMPLE)}
+function save(){if(SES)return empuja("alumnos",data);try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function loadC(){if(SES)return DAT.centro||sampleCentro();try{const s=localStorage.getItem(CKEY);if(s)return JSON.parse(s)}catch(e){}return sampleCentro()}
+function saveC(){if(SES)return empuja("centro",C);try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}}
+function loadP(){let s=null;if(SES)s=DAT.perfil||null;else try{s=JSON.parse(localStorage.getItem(PKEY)||"null")}catch(e){}s=s||{};return {...PDEF,...s,...(SES?{nombre:YO}:{}),prefs:{...PDEF.prefs,...(s.prefs||{})}}}
+function saveP(){if(SES)return empuja("perfil",prof);try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e){}}
+// Primera vez en este centro o con esta persona: se guardan los datos de ejemplo en el servidor.
+if(SES){if(!DAT.alumnos)save();if(!DAT.centro)saveC();if(!DAT.perfil)saveP()}
 
 /* ---------- búsqueda de alumnos ---------- */
 const tagCls=t=>({"NEE":"t-nee","Servicios sociales":"t-ss","Salud":"t-sal","AFA":"t-afa"}[t]||"t-afa");
