@@ -1,4 +1,4 @@
-import { asegurarEsquema, superaLimite, sumaIntento, olvidaIntentos, centroDeLaApp } from "./db.js";
+import { asegurarEsquema, superaLimite, sumaIntento, olvidaIntentos, centroDeLaApp, guardaDatoCentro, guardaPerfil } from "./db.js";
 import {
   hashClave, compruebaClave, compruebaFalso, creaSesion, borraSesion, usuarioActual,
   cookie, cookieBorrada, segundosSesion,
@@ -10,6 +10,7 @@ const json = (datos, status = 200, extra = {}) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra },
   });
 
+const json_ok = () => json({ ok: true });
 const fallo = (mensaje, status = 400) => json({ error: mensaje }, status);
 
 class ErrorApi extends Error {
@@ -19,9 +20,9 @@ class ErrorApi extends Error {
   }
 }
 
-async function cuerpo(request) {
+async function cuerpo(request, max = 20000) {
   const largo = Number(request.headers.get("Content-Length") || 0);
-  if (largo > 20000) throw new ErrorApi("El envío es demasiado grande.", 413);
+  if (largo > max) throw new ErrorApi("El envío es demasiado grande.", 413);
   try {
     const d = await request.json();
     if (d && typeof d === "object") return d;
@@ -139,8 +140,23 @@ export async function api(request, env, url) {
       return json({ ok: true });
     }
 
-    // ---- Solo administración ----
+    // ---- Datos de la app (cualquier persona con sesión) ----
     const yo = await usuarioActual(db, request);
+    const ma = ruta.match(/^\/api\/app\/(alumnos|centro|perfil)$/);
+    if (ma) {
+      if (metodo !== "PUT") return fallo("No encontrado.", 404);
+      if (!yo) return fallo("Tu sesión ha caducado. Vuelve a entrar.", 401);
+      const clave = ma[1];
+      const d = await cuerpo(request, 1500000);
+      if (clave === "alumnos" ? !Array.isArray(d) : Array.isArray(d)) throw new ErrorApi("Los datos no tienen el formato esperado.");
+      const json = JSON.stringify(d);
+      if (json.length > 1500000) throw new ErrorApi("Los datos son demasiado grandes.", 413);
+      if (clave === "perfil") await guardaPerfil(db, yo.id, json);
+      else await guardaDatoCentro(db, (await centroDeLaApp(db)).id, clave, json);
+      return json_ok();
+    }
+
+    // ---- Solo administración ----
     if (!ruta.startsWith("/api/admin/")) return fallo("No encontrado.", 404);
     if (!yo) return fallo("Tu sesión ha caducado. Vuelve a entrar.", 401);
     if (yo.rol !== "admin") return fallo("No tienes permiso para esto.", 403);

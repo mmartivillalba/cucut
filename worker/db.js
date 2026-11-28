@@ -36,6 +36,18 @@ const ESQUEMA = [
     estado TEXT NOT NULL DEFAULT 'nueva',
     creado TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  `CREATE TABLE IF NOT EXISTS datos_centro (
+    centro_id INTEGER NOT NULL REFERENCES centros(id) ON DELETE CASCADE,
+    clave TEXT NOT NULL,
+    json TEXT NOT NULL,
+    actualizado TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (centro_id, clave)
+  )`,
+  `CREATE TABLE IF NOT EXISTS perfiles (
+    usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    json TEXT NOT NULL,
+    actualizado TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
   `CREATE TABLE IF NOT EXISTS intentos (
     clave TEXT PRIMARY KEY,
     n INTEGER NOT NULL,
@@ -79,6 +91,36 @@ export function asegurarEsquema(db) {
 // Cuando los datos de la app pasen a D1, aquí se devolverá el centro del propio usuario.
 export async function centroDeLaApp(db) {
   return await db.prepare("SELECT id, nombre, demo FROM centros WHERE demo = 1 ORDER BY id LIMIT 1").first();
+}
+
+// Datos de la app (alumnos y centro, compartidos por el centro) y perfil de cada persona.
+export async function datosDeLaApp(db, centroId, usuarioId) {
+  const { results } = await db.prepare("SELECT clave, json FROM datos_centro WHERE centro_id = ?").bind(centroId).all();
+  const perfil = await db.prepare("SELECT json FROM perfiles WHERE usuario_id = ?").bind(usuarioId).first();
+  const d = {};
+  for (const r of results) d[r.clave] = JSON.parse(r.json);
+  if (perfil) d.perfil = JSON.parse(perfil.json);
+  return d;
+}
+
+export async function guardaDatoCentro(db, centroId, clave, json) {
+  await db
+    .prepare(
+      `INSERT INTO datos_centro (centro_id, clave, json) VALUES (?1, ?2, ?3)
+       ON CONFLICT(centro_id, clave) DO UPDATE SET json = ?3, actualizado = datetime('now')`
+    )
+    .bind(centroId, clave, json)
+    .run();
+}
+
+export async function guardaPerfil(db, usuarioId, json) {
+  await db
+    .prepare(
+      `INSERT INTO perfiles (usuario_id, json) VALUES (?1, ?2)
+       ON CONFLICT(usuario_id) DO UPDATE SET json = ?2, actualizado = datetime('now')`
+    )
+    .bind(usuarioId, json)
+    .run();
 }
 
 const ahora = () => Math.floor(Date.now() / 1000);

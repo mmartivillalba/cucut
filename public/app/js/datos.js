@@ -3,6 +3,8 @@
 const SES=window.CUCUT_SESION||null;
 const YO=(SES&&SES.usuario&&SES.usuario.nombre)||"Amanda";
 const CTX=SES?`-c${SES.centro.id}-u${SES.usuario.id}`:"";
+// Datos guardados en el servidor para este centro y esta persona (los inyecta el Worker). Sin sesión, la app guarda en el navegador.
+const DAT=SES?(window.CUCUT_DATOS||{}):null;
 
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
